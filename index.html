@@ -1,10 +1,1199 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PTS–DVT Clinical Navigator</title><style>*{box-sizing:border-box}body{margin:0;background:#f0f5f7;color:#183247;font:16px/1.65 system-ui,sans-serif}header{background:#12354b;color:white;padding:30px max(20px,calc((100% - 1050px)/2))}h1{font-size:clamp(25px,4vw,38px);margin:0}header p{color:#bde1e7}nav{position:sticky;top:0;background:white;padding:10px;display:flex;gap:8px;overflow:auto;box-shadow:0 2px 8px #0001;z-index:2}button,select,input{font:inherit}button{border:1px solid #b7cbd3;border-radius:8px;background:white;color:#16445a;padding:10px 14px;cursor:pointer;white-space:nowrap}button.active,button.primary{background:#087f82;color:white;border-color:#087f82}main{max-width:1050px;margin:auto;padding:18px}section{display:none}section.active{display:block}.card{background:white;border:1px solid #dce6ea;border-radius:14px;padding:20px;margin:12px 0}h2,h3{line-height:1.3}h2{color:#087477}label{display:block;margin:12px 0}select,input[type=number]{display:block;width:100%;padding:10px;border:1px solid #a9bec8;border-radius:7px;background:white;color:#183247}input[type=checkbox]{width:19px;height:19px;vertical-align:middle} .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.result{border-left:5px solid #087f82;background:#e8f6f4;padding:15px;margin-top:15px;white-space:pre-line}.danger{border-color:#b42318;background:#fff0ee}.warn{border-color:#b77915;background:#fff6e5}small{color:#516875}.scoreline{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #e6eef0;padding:9px 0}.scoreline select{width:120px;margin:0}.teach{background:#edf3fa;padding:14px;border-radius:8px}a{color:#006f85}details{margin:10px 0;padding:10px;border:1px solid #dbe5eb;border-radius:8px}summary{cursor:pointer;font-weight:bold}footer{padding:20px;text-align:center;color:#526675} @media print{nav,button{display:none}section{display:none!important}section.active{display:block!important}body{background:white}}</style><header><small style="color:#a7dce0">CLINICAL DECISION SUPPORT · EDUCATION | V1.0.2 · 2026-12-02</small><h1>PTS–DVT Clinical Navigator</h1><p>血栓後症候群與深部靜脈血栓｜臨床決策暨教學平台</p></header><nav id="nav"></nav><main><aside class="card" aria-label="使用限制"><strong>教學與臨床評估輔助，未經臨床驗證。</strong> 疑似肺栓塞、肢體受威脅或急性深部靜脈血栓，勿等待本工具結果。<div id="safety" role="status" hidden></div></aside><section id="home" class="active"><div class="card"><h2>臨床路徑</h2><p>成人下肢 DVT 後症狀評估。先排除危急事件及復發，再進行慢性症狀分級與治療。</p><div class="grid" id="tiles"></div><p class="teach">DVT → 殘餘阻塞／瓣膜逆流 → 靜脈高壓 → 水腫、皮膚改變、潰瘍。PTS 無單一確診檢驗，Villalta 不具病因特異性。</p></div><div class="card"><h3>2026 C-TRACT 隨機試驗</h3><p>225 名中重度 PTS 合併髂靜脈阻塞患者；6 個月 VCSS 8.1 vs 10.0（調整差 −2.0），疾病特異生活品質改善，但出血 11.6% vs 3.6%。不能外推至所有 PTS 或單純遠端病變。[6]</p></div></section><section id="dx"><div class="card"><h2>01 診斷與危急分流</h2><label><input type="checkbox" id="pe"> 新發呼吸困難、胸痛、暈厥或低血氧</label><label><input type="checkbox" id="limb"> 急劇腫痛合併發紺、缺血或感覺運動異常</label><label><input type="checkbox" id="acute"> 新發或突然加劇的單側腫痛</label><label>同側 DVT 病史<select id="history"><option value="unknown">未確認</option><option value="yes">已確認</option><option value="no">無</option></select></label><label>距 DVT 發生時間<select id="months"><option value="unknown">未知</option><option value="early">未滿 3 個月</option><option value="mid">3–6 個月</option><option value="late">超過 6 個月</option></select></label><label><input type="checkbox" id="typical"> 久站加劇、抬腿改善的慢性症狀</label><label><input type="checkbox" id="cleared"> 臨床已完成評估，無未處理的急症或急性／復發 DVT 疑慮</label><label><input type="checkbox" id="persistentPts"> 急性期已過，仍有同側慢性症狀或徵象，且已評估其他可能病因</label><div id="dxout" class="result" aria-live="polite"></div><p class="teach">鑑別：原發靜脈功能不全、淋巴水腫、蜂窩性組織炎、Baker cyst、心衰竭、低白蛋白、容量過多。比較對側及原始影像。[1,2]</p></div></section><section id="score"><div class="card"><h2>02 Villalta 評分</h2><p>每項 0 無、1 輕、2 中、3 重。先完成診斷分流；評估同側肢體。</p><div id="scorefields"></div><label>靜脈性潰瘍<select id="ulcer"><option value="">未評估</option><option value="0">無</option><option value="1">有</option></select></label><div id="scoreout" class="result" aria-live="polite"></div><button onclick="resetScore()">清除評分</button><p class="teach">5–9 輕度、10–14 中度、≥15 或靜脈性潰瘍為重度。急性 DVT 期的高分不代表 PTS。[1]</p></div></section><section id="recur"><div class="card"><h2>03 疑似復發 DVT</h2><label>臨床前測機率（醫師依適用 CDR 判斷）<select id="ptp"><option value="">未評估</option><option value="low">Unlikely</option><option value="high">Likely</option></select></label><label>D-dimer 是否適用（高敏感度檢驗、穩定非孕成人；抗凝中證據有限）<select id="ddok"><option value="">未確認</option><option value="yes">適用</option><option value="no">不適用／不可靠</option></select></label><label>D-dimer<select id="dd"><option value="">未測</option><option value="neg">陰性</option><option value="pos">陽性</option></select></label><label>Duplex 與舊片比較<select id="us"><option value="">未做</option><option value="new">新不可壓縮靜脈區段或殘餘直徑增加 >4 mm</option><option value="unclear">不確定／無舊片／邊界變化</option><option value="neg">陰性，無新血栓證據</option></select></label><label><input type="checkbox" id="persist"> 陰性後仍高度懷疑</label><div id="recurout" class="result"></div><p class="teach">D-dimer 陽性不能單獨確診。住院、術後、CKD 常有非特異升高。高度懷疑且初次近端超音波陰性時，可約一週重複檢查。[2]</p></div></section><section id="therapy"><div class="card"><h2>04 壓迫與慢性治療</h2><label>動脈灌流評估<select id="artery"><option value="">未知／尚未評估</option><option value="ok">臨床無顯著缺血，必要檢查已完成</option><option value="mixed">混合動靜脈病變／ABI 0.6–0.8／不可壓縮</option><option value="bad">ABI &lt;0.6 或踝壓 &lt;60 或趾壓 &lt;30 mmHg</option></select></label><label><input type="checkbox" id="contra"> NYHA IV／失代償心衰、嚴重感覺缺失或其他壓迫禁忌</label><label><input type="checkbox" id="hf3"> NYHA III 或需監測的特殊情境</label><label><input type="checkbox" id="wound"> 活動性靜脈潰瘍</label><label><input type="checkbox" id="failed"> 已試 20–30 mmHg，依從性良好但症狀仍明顯</label><div id="txout" class="result"></div><p class="teach">運動、踝關節活動、小腿肌肉訓練、抬腿、皮膚照護；不以利尿劑治療單純 PTS。難治性可考慮專業 IPC。彈性襪不應例行用於所有 DVT 患者以預防 PTS（ASH）；治療既有 PTS 則不同。[1,3,4]</p></div><div class="card"><h2>05 抗凝療程複核</h2><label>VTE 情境<select id="vte"><option value="">未確定</option><option value="trans">首次，短暫誘因已解除</option><option value="unprov">無誘因或持續性危險因子</option><option value="repeat">反覆無誘因 VTE</option><option value="complex">癌症、APS、妊娠或其他複雜病況</option></select></label><label>初始治療是否完成<select id="phase"><option value="">未知</option><option value="no">未完成 3–6 個月初始療程</option><option value="yes">已完成</option></select></label><label><input type="checkbox" id="bleed"> 高出血風險或活動性出血</label><div id="acout" class="result"></div><p class="teach">PTS 或殘存血栓不單獨構成延長抗凝的適應症。CKD G4–G5／HD 需個別選擇藥物與劑量、評估交互作用，不能直接套用一般 DOAC 建議。[3]</p></div><div class="card"><h2>06 血管介入評估</h2><label><input type="checkbox" id="disabling"> 中重度且影響生活／難治性潰瘍或靜脈跛行</label><label><input type="checkbox" id="obstruction"> 影像確認髂靜脈／髂腔靜脈流出道阻塞</label><label><input type="checkbox" id="conservative"> 保守治療效果不足</label><div id="ivout" class="result"></div><p class="teach">專科評估解剖、流入道、出血、術後抗栓及監測；IVUS 可輔助。孤立股靜脈病變證據不足。[4,5,6]</p></div></section><section id="ckd"><div class="card"><h2>07 CKD／透析特殊考量</h2><p>區分局部靜脈高壓與全身容量過多。單側水腫且已達適當乾體重，不應直接增加 UF。新發腫痛先排除復發 DVT。</p><p>糖尿病及 CKD 動脈鈣化可能使 ABI 偽高，必要時使用趾壓／TBI 與血管專科評估。抗凝須考慮腎功能、透析方式、出血史、血小板、藥物交互作用；透析中肝素不能取代 VTE 長期抗凝。</p><p>以上為臨床整合提醒，非專屬透析 PTS 指引。</p></div></section><section id="cases"><div class="card"><h2>08 六個教學病例</h2><div id="casebox"></div></div></section><section id="quiz"><div class="card"><h2>09 知識測驗</h2><p>12 題，作答後顯示解析與得分。</p><div id="questions"></div><button class="primary" onclick="grade()">提交測驗</button> <button onclick="resetQuiz()">重新作答</button><div id="quizout" class="result"></div></div></section><section id="refs"><div class="card"><h2>10 指引與證據</h2><ol><li><a href="https://thrombosiscanada.ca/hcp/practice/clinical_guides?guideID=79&language=en-ca">Thrombosis Canada PTS clinical guide (2025-10-15)</a></li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6258916/">ASH 2018 VTE diagnosis, recommendation 8</a></li><li><a href="https://doi.org/10.1182/bloodadvances.2020001830">ASH 2020 VTE treatment, recommendations 12–28</a></li><li><a href="https://doi.org/10.1016/j.ejvs.2021.12.024">ESVS 2022 chronic venous disease, rec 12, 59–63, 72</a></li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12462076/">SCAI 2025 chronic venous disease, rec 7.1, 8.1</a></li><li><a href="https://doi.org/10.1056/NEJMoa2519001">C-TRACT RCT, NEJM 2026</a></li></ol><p>臨床決策支援原型：需由醫師確認；非經驗證醫療器材，不直接開立藥物。無病人識別欄位、無資料上傳、無持久儲存。建議正式使用前由血管、血液及腎臟團隊審閱。</p></div></section></main><footer><button onclick="window.print()">列印目前頁面</button> · 本機運算 · 教學與臨床輔助</footer><script>
-const $=id=>document.getElementById(id),v=id=>$(id).value,c=id=>$(id).checked;const tabs=[['home','首頁'],['dx','診斷分流'],['score','Villalta'],['recur','DVT 復發'],['therapy','治療決策'],['ckd','CKD／HD'],['cases','案例'],['quiz','測驗'],['refs','指引']];function go(id){document.querySelectorAll('section').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));window.scrollTo(0,0)}tabs.forEach(([id,name])=>{let b=document.createElement('button');b.textContent=name;b.dataset.tab=id;b.onclick=()=>go(id);$('nav').append(b);if(id!=='home'){let t=document.createElement('button');t.textContent=name+' →';t.onclick=()=>go(id);$('tiles').append(t)}});function out(id,s,cls=''){ $(id).textContent=s;$(id).className='result '+cls }
-const items=['疼痛 Pain','抽筋 Cramps','沉重 Heaviness','感覺異常 Paresthesia','搔癢 Pruritus','脛前水腫','皮膚硬化','色素沉著','皮膚發紅','靜脈擴張','小腿按壓疼痛'];items.forEach((s,i)=>{if(i===0||i===5){let h=document.createElement('h3');h.textContent=i===0?'主觀症狀（5 項）':'客觀徵象（6 項）';$('scorefields').append(h)}let l=document.createElement('label');l.className='scoreline';l.innerHTML=s+'<select id="s'+i+'"><option value="">未評估</option>'+[0,1,2,3].map((n)=>`<option value="${n}">${n} ${['無','輕','中','重'][n]}</option>`).join('')+'</select>';$('scorefields').append(l)});function resetScore(){items.forEach((_,i)=>$('s'+i).value='');$('ulcer').value='';update()}
-function update(){let emergency=c('pe')||c('limb'), acute=c('acute'),suspect=acute||c('persist')||['new','unclear'].includes(v('us'))||v('ptp')==='high'||v('dd')==='pos',hold=emergency||suspect||!c('cleared'),historyOk=v('history')==='yes',timeOk=['mid','late'].includes(v('months')),chronicReady=!hold&&historyOk&&timeOk&&c('persistentPts');let safe=$('safety');safe.hidden=!emergency&&!suspect;if(!safe.hidden)out('safety',emergency?'立即啟動急診流程：疑似肺栓塞或肢體受威脅。':'先由臨床團隊釐清急性／復發 DVT，勿以慢性 PTS 建議取代。',emergency?'danger':'warn');out('dxout',emergency?'緊急評估：疑似 PE 或肢體威脅，立即啟動急診流程。':acute?'優先排除急性／復發 DVT，進入 DVT 復發模組。':v('history')!=='yes'?'尚不能確認 PTS 病因；釐清同側 DVT 病史及其他水腫原因。':v('months')==='early'||v('months')==='unknown'?'不宜確立慢性 PTS；急性期症狀可能持續，安排適時複評。':hold?'先完成急症及急性／復發 DVT 評估。':!chronicReady?'先確認急性期已過、症狀持續，並評估其他可能病因。':c('typical')?'符合典型慢性症狀，進行 Villalta 評估並排除其他原因。':'可進行評估，但症狀非典型，需加強鑑別。',emergency?'danger':acute?'warn':'');let ss=items.map((_,i)=>v('s'+i));let incomplete=ss.some(x=>x==='')||v('ulcer')==='';let sum=ss.reduce((a,b)=>a+Number(b),0);out('scoreout',incomplete?'尚未完成全部項目；不將未評估當成 0 分。':`總分 ${sum}/33；${v('ulcer')==='1'||sum>=15?'重度':sum>=10?'中度':sum>=5?'輕度':'未達 PTS 分數門檻'}。`+ (!chronicReady?'\n診斷分流尚未符合慢性 PTS 條件；此為分數而非確診。':'\n仍需臨床排除其他病因。'));
-let u=v('us');out('recurout',emergency?'立即急診，不等待本工具。':u==='new'?'影像支持新發血栓，立即由臨床團隊確認並進行 VTE 治療評估。':u==='unclear'?'結果未定：比較舊片、血管專科複核，視情況重複或追加影像。':u==='neg'?(c('persist')||v('ptp')==='high'?'仍高度懷疑：考慮約一週重複近端超音波及其他影像。':'目前無新血栓證據，依臨床及檢查品質決定後續。'):c('persist')||v('ptp')==='high'||v('ddok')==='no'||v('dd')==='pos'?'安排靜脈超音波。':v('ptp')==='low'&&v('ddok')==='yes'?(v('dd')==='neg'?'適用條件下高敏感 D-dimer 陰性可排除復發；若臨床仍疑慮則影像。':'先做高敏感 D-dimer，陽性則超音波。'):'先確認前測機率及檢驗適用性。',emergency?'danger':'');
-out('txout',hold?'先在診斷分流完成評估，排除危急事件及未處理的急性／復發 DVT 疑慮，再制定慢性壓迫計畫。':c('contra')||v('artery')==='bad'?'避免自行開始持續壓迫；轉介專科。':c('hf3')||v('artery')==='mixed'?'須專業評估與監測，可能採調整式壓迫；勿自行升壓。':v('artery')!=='ok'?'先評估動脈灌流、皮膚及心衰狀況。':!chronicReady?'目前不適用慢性 PTS 壓迫建議。若為近期 DVT，可由照護團隊評估早期症狀緩解；若合併潰瘍，仍可轉介傷口團隊評估病因。':c('wound')?'轉介傷口團隊，評估專業多層壓迫及潰瘍病因。':c('failed')?'確認尺寸與依從性後，可考慮膝下 30–40 mmHg。':'有症狀的 PTS 可試膝下 20–30 mmHg，按耐受與療效調整。',c('contra')||v('artery')==='bad'?'danger':'');out('acout',c('bleed')?'出血風險優先，活動性出血須緊急評估；不可由工具自動停藥。':hold?'先完成急症及復發疑慮評估；不可依此工具停藥或自行調整抗凝。':v('phase')==='no'?'一般初始抗凝療程 3–6 個月，依病因與出血風險調整。':v('phase')!=='yes'||!v('vte')?'先確認 VTE 病因及療程。':v('vte')==='trans'?'初始療程後多可考慮停止；確認無其他持續風險。':v('vte')==='repeat'?'一般建議長期抗凝，定期複核出血風險。':v('vte')==='unprov'?'可考慮延長抗凝，依復發與出血風險共同決策。':'專科個別化抗凝方案。');out('ivout',hold?'先完成診斷分流，再評估慢性介入轉介。':!chronicReady?((c('disabling')||c('obstruction'))?'尚不適用 PTS 支架路徑；明顯症狀或已證實流出道阻塞，仍可由血管專科評估病因及處置。':'尚不適用 PTS 介入路徑；先釐清病因及病程。'):c('disabling')&&c('obstruction')&&c('conservative')?'符合轉介血管介入團隊的條件；共同討論支架效益、出血與長期追蹤。':c('disabling')?'建議專科評估流出道阻塞及保守治療；不能只憑分數置放支架。':'優先保守治療；無嚴重症狀不常規介入。')}
-document.addEventListener('change',update);update();go('home');
-const cases=[['輕度 PTS','DVT 後 8 個月，久站沉重、水腫，Villalta 7，無急性變化。','輕度 PTS；確認其他病因及動脈灌流後試壓迫與運動。'],['急性復發','原 PTS 穩定，今天突然單側腫痛，超音波新不可壓縮區段。','優先處理 recurrent DVT，而非加強慢性壓迫。'],['急性期','DVT 後 4 週，Villalta 12。','尚不能確診 PTS，急性期症狀重疊，3–6 個月複評。'],['嚴重缺血','PTS 水腫，ABI 0.45。','避免持續壓迫，血管專科評估。'],['髂靜脈阻塞','Villalta 18，影像確認髂靜脈阻塞，保守治療失敗。','轉介介入評估，討論 C-TRACT 效益及出血。'],['HD 病人','乾體重已達標，單側慢性水腫，糖尿病 ABI 1.5。','考慮 PTS／局部病因，ABI 可能偽高，趾壓/TBI；勿盲目增加 UF。']];cases.forEach(([a,b,d],i)=>{let x=document.createElement('details');x.innerHTML=`<summary>病例 ${i+1}｜${a}</summary><p>${b}</p><details><summary>顯示解析</summary>${d}</details>`;$('casebox').append(x)});
-const q=[['PTS 最主要機轉？',['靜脈高壓','動脈栓塞','低血糖'],0,'殘餘阻塞及逆流造成靜脈高壓。'],['何時較適合正式評估 PTS？',['DVT 當天','3–6 個月後','必須等十年'],1,'急性期症狀可能重疊。'],['Villalta 12 分且無潰瘍？',['輕度','中度','重度'],1,'10–14 分為中度。'],['靜脈潰瘍且分數 7？',['重度','輕度','無 PTS'],0,'靜脈性潰瘍屬重度。'],['突然腫痛優先？',['增加利尿劑','排除復發 DVT','等待半年'],1,'新發症狀需重新檢查。'],['D-dimer 陽性代表？',['確診 DVT','需依機率及影像判斷','確診 PTS'],1,'陽性不具特異性。'],['復發的超音波證據？',['舊血栓原樣','新不可壓縮區段','正常靜脈'],1,'需與原影像比較。'],['ABI 0.45 時？',['自行高壓襪','避免持續壓迫並轉介','不需評估'],1,'顯著缺血有組織傷害風險。'],['所有 DVT 常規穿襪預防 PTS？',['ASH 不建議常規使用','必須使用','一律禁止'],0,'預防與症狀治療不同。'],['PTS 本身是否須延長抗凝？',['是','不是獨立適應症','所有人終身'],1,'依 VTE 復發與出血風險。'],['C-TRACT 的結果？',['出血降低','症狀改善但出血增加','適用所有 PTS'],1,'適用經篩選的中重度合併髂靜脈阻塞者。'],['HD 達乾體重仍單側腫？',['直接加 UF','優先局部病因評估','一定是心衰'],1,'區分全身容量與局部回流障礙。']];q.forEach(([a,opts],i)=>{let d=document.createElement('div');d.className='card';d.innerHTML=`<b>${i+1}. ${a}</b>`+opts.map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}"> ${o}</label>`).join('')+`<div id="a${i}"></div>`;$('questions').append(d)});function grade(){let n=0,done=0;q.forEach(([a,o,k,e],i)=>{let r=document.querySelector(`input[name=q${i}]:checked`);if(r)done++;if(r&&Number(r.value)===k)n++;$('a'+i).textContent=(r?(Number(r.value)===k?'正確：':'答錯：'):'未答：')+o[k]+'。'+e});out('quizout',`答對 ${n}/${q.length}；已答 ${done}/${q.length}。`)}function resetQuiz(){document.querySelectorAll('#questions input').forEach(x=>x.checked=false);q.forEach((_,i)=>$('a'+i).textContent='');out('quizout','')}
-</script></html>
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PTS–DVT Clinical Navigator</title>
+<meta name="description" content="成人下肢血栓後症候群（PTS）與疑似復發深部靜脈血栓（DVT）的教學及臨床評估輔助：急症分流、Villalta 評分、復發檢查、壓迫／抗凝／介入評估、CKD／血液透析提醒、教學病例與測驗。">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="PTS–DVT Clinical Navigator">
+<meta property="og:description" content="血栓後症候群與深部靜脈血栓｜臨床決策暨教學平台。教學與臨床評估輔助，未經臨床驗證。">
+<meta name="theme-color" content="#12354b">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312354b'/%3E%3Cpath d='M22 12c0 14 9 14 9 24s-8 12-8 16M42 12c0 12-6 14-6 24s8 12 8 16' fill='none' stroke='%2358c7c8' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#eef4f6;--card:#fff;--ink:#16303f;--ink2:#4a6170;--line:#d3e0e5;
+  --brand:#12354b;--brand-ink:#fff;--brand-sub:#bfe3e8;
+  --accent:#087f82;--accent-strong:#066a6d;--on-accent:#fff;--accent-bg:#e5f4f3;
+  --danger:#b42318;--danger-bg:#fdecea;
+  --warn:#8a5a00;--warn-line:#c98b12;--warn-bg:#fff4dc;
+  --ok:#17694a;--ok-bg:#e6f5ec;
+  --mute-bg:#f0f4f6;--mute-line:#7a909c;
+  --r:12px;
+  --font:system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0c1920;--card:#13242e;--ink:#e3edf1;--ink2:#a6bac5;--line:#27414f;
+    --brand:#0a222f;--brand-ink:#f2f8fa;--brand-sub:#9fd3da;
+    --accent:#58c7c8;--accent-strong:#84dadb;--on-accent:#052a2e;--accent-bg:#11343a;
+    --danger:#ff9486;--danger-bg:#3b1a17;
+    --warn:#f2c462;--warn-line:#c99a2e;--warn-bg:#3a2c0f;
+    --ok:#74d6a5;--ok-bg:#12352a;
+    --mute-bg:#1a2f3a;--mute-line:#5d7783;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 var(--font);font-variant-numeric:tabular-nums}
+h1,h2,h3{line-height:1.3;text-wrap:balance}
+a{color:var(--accent-strong)}
+:focus-visible{outline:3px solid var(--accent-strong);outline-offset:2px}
+h2:focus{outline:none}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px}
+.skip{position:absolute;left:8px;top:-70px;background:var(--card);color:var(--ink);padding:10px 14px;border-radius:8px;z-index:10}
+.skip:focus{top:8px}
+
+/* 頁首 */
+.hero{background:var(--brand);color:var(--brand-ink);padding:22px 0 20px}
+.hero h1{font-size:clamp(1.5rem,4.4vw,2.15rem);margin:.15em 0 .2em;font-weight:700;letter-spacing:.01em}
+.hero p{margin:0;color:var(--brand-sub)}
+.hero .meta{font-size:.82rem}
+
+/* 分頁與路徑狀態列 */
+.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 1px 6px rgb(0 0 0 / .07)}
+.tabs{display:flex;gap:4px;overflow-x:auto;max-width:820px;margin:0 auto;padding:6px 28px 6px 8px;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:none;display:flex;align-items:center;min-height:42px;padding:0 13px;border-radius:999px;color:var(--ink2);text-decoration:none;font-weight:600;font-size:.95rem;white-space:nowrap}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current=page]{background:var(--accent);color:var(--on-accent)}
+.gate{display:none}
+.js .gate{display:block;text-decoration:none;color:var(--ink2);background:var(--mute-bg);border-top:1px solid var(--line);font-size:.88rem}
+.gate > span{display:flex;align-items:center;gap:8px;max-width:820px;margin:0 auto;padding:6px 16px;min-height:34px}
+.gate .gl{flex:none}
+.gate b{color:var(--ink);font-weight:700}
+.gate[data-tone=danger]{background:#b42318;color:#ffe4e0}
+.gate[data-tone=danger] b{color:#fff}
+.gate[data-tone=warn]{background:var(--warn-bg)}
+.gate[data-tone=warn] b{color:var(--warn)}
+.gate[data-tone=ok]{background:var(--ok-bg)}
+.gate[data-tone=ok] b{color:var(--ok)}
+.pips{display:flex;gap:10px;margin-left:auto;flex:none}
+.pip{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.pip i{display:block;width:10px;height:10px;border-radius:50%;border:2px solid var(--mute-line)}
+.pip[data-st=ok] i{background:var(--ok);border-color:var(--ok)}
+.pip[data-st=warn] i{background:var(--warn-line);border-color:var(--warn-line)}
+.pip[data-st=bad] i{background:var(--danger);border-color:var(--danger)}
+.pip[data-st=no] i{background:var(--mute-line);border-color:var(--mute-line)}
+.gate[data-tone=danger] .pip i{border-color:#fff}
+.gate[data-tone=danger] .pip[data-st=bad] i{background:#fff}
+
+/* 內容 */
+main{max-width:820px;margin:0 auto;padding:12px 16px 36px}
+main:focus{outline:none}
+.notice{margin:6px 0 0;padding:9px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:.88rem;line-height:1.6;max-width:none}
+.js section.view{display:none}
+.js section.view.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 18px 20px;margin:14px 0}
+h2{font-size:1.3rem;margin:0 0 .5em}
+h2 .n{color:var(--accent-strong);margin-right:.5em}
+h3{font-size:1.04rem;margin:1.3em 0 .4em}
+p{margin:.65em 0}
+p,li,dd{max-width:46em}
+ul{padding-left:1.3em;margin:.5em 0}
+li{margin:.3em 0}
+.teach{background:var(--mute-bg);border-radius:9px;padding:12px 14px;font-size:.95rem;max-width:none}
+.hint,.src{font-size:.9rem;color:var(--ink2)}
+.cite{font-weight:600;text-decoration:none;white-space:nowrap}
+.more{font-size:.95rem}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 4px;max-width:none}
+
+/* 表單 */
+.group{margin:20px 0 6px;font-weight:700;font-size:.95rem;color:var(--ink2)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 14px}
+.field{display:block;margin:12px 0}
+.field > span{display:block;font-weight:600;margin-bottom:5px}
+.field small,.check small,.choice .lab small{display:block;font-weight:400;font-size:.86rem;color:var(--ink2)}
+.choice{margin:14px 0}
+.choice .lab{font-weight:600;margin:0 0 5px;max-width:none}
+select{display:block;width:100%;min-height:46px;padding:9px 38px 9px 12px;font:inherit;color:var(--ink);background-color:var(--card);
+  border:1px solid var(--mute-line);border-radius:9px;-webkit-appearance:none;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1.5l6 6 6-6' fill='none' stroke='%237a909c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 13px center}
+.check{display:flex;gap:12px;align-items:flex-start;min-height:46px;padding:10px 12px;margin:8px 0;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.check input{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--accent)}
+.check:has(input:checked){border-color:var(--accent);background:var(--accent-bg)}
+.check.red input{accent-color:var(--danger)}
+.check.red:has(input:checked){border-color:var(--danger);background:var(--danger-bg)}
+.check .pt{margin-left:auto;flex:none;font-weight:700;color:var(--ink2);white-space:nowrap}
+.check.key{border-width:2px;border-color:var(--mute-line)}
+.check.key input{accent-color:var(--ok)}
+.check.key:has(input:checked){border-color:var(--ok);background:var(--ok-bg)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;font:inherit;font-weight:600;color:var(--ink);background:var(--card);
+  border:1px solid var(--mute-line);border-radius:9px;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.armed{border-color:var(--danger);color:var(--danger)}
+
+/* 判讀輸出 */
+.out{margin:16px 0 4px;padding:13px 15px;border-left:5px solid var(--accent);border-radius:0 9px 9px 0;background:var(--accent-bg);white-space:pre-line}
+.out:empty{display:none}
+.out::before{display:block;font-size:.8rem;font-weight:700;margin-bottom:2px}
+.out[data-tone=danger]{border-color:var(--danger);background:var(--danger-bg)}
+.out[data-tone=danger]::before{content:"警示";color:var(--danger)}
+.out[data-tone=warn]{border-color:var(--warn-line);background:var(--warn-bg)}
+.out[data-tone=warn]::before{content:"注意";color:var(--warn)}
+.out[data-tone=muted]{border-color:var(--mute-line);background:var(--mute-bg)}
+
+/* 路徑清單 */
+.path{list-style:none;margin:12px 0;padding:0}
+.path li{display:grid;grid-template-columns:28px 1fr auto;gap:4px 12px;align-items:start;padding:11px 0;border-bottom:1px solid var(--line);max-width:none}
+.path li:first-child{border-top:1px solid var(--line)}
+.path .ic{display:grid;place-items:center;width:26px;height:26px;margin-top:1px;border-radius:50%;border:2px solid var(--mute-line);color:var(--ink2);font-size:.8rem;font-weight:700}
+.path li[data-st=ok] .ic{background:var(--ok);border-color:var(--ok);color:var(--card)}
+.path li[data-st=warn] .ic{background:var(--warn-line);border-color:var(--warn-line);color:var(--card)}
+.path li[data-st=bad] .ic{background:var(--danger);border-color:var(--danger);color:var(--card)}
+.path li[data-st=no] .ic{background:var(--mute-line);border-color:var(--mute-line);color:var(--card)}
+.path strong{display:block}
+.path span.tx{display:block;color:var(--ink2);font-size:.93rem}
+.path a{align-self:center;font-size:.92rem;font-weight:600;white-space:nowrap}
+
+/* Villalta */
+.vrow{display:grid;grid-template-columns:1fr auto;gap:8px 14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.vrow .nm{font-weight:600}
+.vrow .nm small{display:block;font-weight:400;font-size:.82rem;color:var(--ink2)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(54px,1fr);border:1px solid var(--mute-line);border-radius:9px;overflow:hidden}
+.seg label{position:relative;display:block;text-align:center;cursor:pointer}
+.seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.seg span{display:grid;align-content:center;min-height:46px;padding:4px;line-height:1.2;border-left:1px solid var(--line)}
+.seg label:first-child span{border-left:0}
+.seg b{font-size:1.02rem}
+.seg small{font-size:.74rem;color:var(--ink2)}
+.seg input:checked + span{background:var(--accent);color:var(--on-accent)}
+.seg input:checked + span small{color:inherit}
+.seg input:focus-visible + span{outline:3px solid var(--accent-strong);outline-offset:-3px}
+.meter{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:18px 0 0;text-align:center;font-size:.8rem}
+.meter span{padding:6px 2px;border-radius:7px;background:var(--mute-bg);color:var(--ink2);line-height:1.3}
+.meter b{display:block;font-size:.9rem}
+.meter .on{background:var(--accent);color:var(--on-accent)}
+
+/* 展開區塊 */
+details{margin:10px 0;padding:0 14px;border:1px solid var(--line);border-radius:10px}
+details[open]{padding-bottom:8px}
+summary{cursor:pointer;font-weight:700;margin:0 -14px;padding:11px 14px;min-height:46px}
+details[open] > summary{border-bottom:1px solid var(--line);margin-bottom:10px}
+.dd{display:grid;grid-template-columns:minmax(8em,auto) 1fr;gap:6px 14px;margin-top:10px;margin-bottom:10px}
+.dd dt{font-weight:700}
+.dd dd{margin:0}
+.case .ask{font-weight:600}
+
+/* 測驗 */
+.q{border-top:1px solid var(--line);padding:14px 0 8px}
+.q .qt{font-weight:700;margin:0 0 6px}
+.q .check{margin:6px 0}
+.fb{margin:8px 0 2px;padding:9px 12px;border-radius:8px;font-size:.95rem}
+.fb:empty{display:none}
+.fb[data-r=ok]{background:var(--ok-bg)}
+.fb[data-r=ok] b{color:var(--ok)}
+.fb[data-r=no]{background:var(--warn-bg)}
+.fb[data-r=no] b{color:var(--warn)}
+.fb[data-r=na]{background:var(--mute-bg);color:var(--ink2)}
+
+/* 摘要與文獻 */
+.sum h3{margin:20px 0 4px}
+.sum h3 a{color:inherit}
+.sum .path a{display:none}
+.sum .in{margin:0;color:var(--ink2);font-size:.93rem;max-width:none}
+.sum .out{margin:8px 0 0}
+.refs li{margin:.6em 0}
+footer{padding:8px 0 calc(28px + env(safe-area-inset-bottom));color:var(--ink2);font-size:.9rem}
+footer p{max-width:none}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;max-width:calc(100% - 32px);
+  padding:10px 16px;border-radius:999px;background:var(--ink);color:var(--card);font-weight:600;font-size:.92rem;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+
+@media (max-width:560px){
+  .hero{padding:16px 0 14px}
+  .card{padding:15px 14px 17px}
+  .pips{gap:5px}
+  .pip span{display:none}
+  .vrow{grid-template-columns:1fr;gap:6px}
+  .vrow .nm small{display:inline;margin-left:.6em}
+  .dd{grid-template-columns:1fr;gap:2px}
+  .dd dd{margin-bottom:8px}
+  .path li{grid-template-columns:28px 1fr}
+  .path a{grid-column:2;justify-self:start}
+}
+@media (max-width:380px){.gate .gl{display:none}}
+@media (min-width:860px){.tabs{padding-left:3px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{
+  :root{--bg:#fff;--card:#fff;--ink:#000;--ink2:#333;--line:#bbb;--accent:#087f82;--accent-strong:#066a6d;--on-accent:#fff;--accent-bg:#fff;
+    --danger:#b42318;--danger-bg:#fff;--warn:#8a5a00;--warn-line:#c98b12;--warn-bg:#fff;--ok:#17694a;--ok-bg:#fff;--mute-bg:#fff;--mute-line:#888}
+  @page{margin:14mm}
+  body{font-size:11pt}
+  .top,.skip,.btn,.actions,#toast,.more,.path a{display:none!important}
+  .hero{background:none;color:#000;padding:0 0 6pt;border-bottom:1px solid #000}
+  .hero p{color:#333}
+  main{padding:0}
+  .js section.view{display:none!important}
+  .js section.view.active{display:block!important}
+  .card{border:0;padding:0;margin:10pt 0}
+  .out{border:1px solid #999;border-left-width:4px;break-inside:avoid}
+  a{color:inherit;text-decoration:none}
+  footer{padding:6pt 0 0}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要內容</a>
+
+<header class="hero"><div class="wrap">
+  <p class="meta">臨床決策輔助暨教學｜V1.1.0｜2026-12-02</p>
+  <h1>PTS–DVT Clinical Navigator</h1>
+  <p>血栓後症候群與深部靜脈血栓｜臨床決策暨教學平台</p>
+</div></header>
+
+<div class="top">
+  <nav class="tabs" id="nav" aria-label="模組">
+    <a href="#home">首頁</a>
+    <a href="#dx">診斷分流</a>
+    <a href="#score">Villalta</a>
+    <a href="#recur">DVT 復發</a>
+    <a href="#therapy">治療決策</a>
+    <a href="#ckd">CKD／HD</a>
+    <a href="#summary">摘要</a>
+    <a href="#cases">案例</a>
+    <a href="#quiz">測驗</a>
+    <a href="#refs">指引</a>
+  </nav>
+  <a class="gate" id="gate" href="#dx" data-tone="muted" title="前往診斷分流"><span>
+    <span class="gl">路徑狀態</span><b id="gatetext" aria-live="polite"></b>
+    <span class="pips" id="pips" aria-hidden="true"></span>
+  </span></a>
+</div>
+
+<main id="main" tabindex="-1">
+  <aside class="notice" aria-label="使用限制"><strong>教學與臨床評估輔助，未經臨床驗證。</strong>疑似肺栓塞、肢體受威脅或急性深部靜脈血栓，勿等待本工具結果。</aside>
+  <noscript><p class="notice">評分與判讀需要啟用 JavaScript；以下的教學內容仍可閱讀。</p></noscript>
+
+  <!-- 首頁 -->
+  <section class="view" id="home">
+    <div class="card">
+      <h2>臨床路徑</h2>
+      <p>成人下肢 DVT 後的症狀評估。先排除危急事件與復發，再做慢性症狀分級與治療決策。</p>
+      <ol class="path" id="path-home"></ol>
+      <p class="teach">DVT → 殘餘阻塞／瓣膜逆流 → 靜脈高壓 → 水腫、皮膚改變、潰瘍。PTS 無單一確診檢驗，Villalta 不具病因特異性。</p>
+      <p class="more">其他模組：<a href="#ckd">CKD／透析考量</a>、<a href="#summary">評估摘要</a>、<a href="#cases">教學病例</a>、<a href="#quiz">知識測驗</a>、<a href="#refs">指引與證據</a></p>
+    </div>
+
+    <div class="card">
+      <h2>核心知識</h2>
+      <details>
+        <summary>流行病學與病程</summary>
+        <ul>
+          <li>約 20–50% 的 DVT 病人在 2 年內出現 PTS，即使抗凝治療足夠；其中 5–10% 為重度，可出現靜脈性潰瘍。</li>
+          <li>症狀多在 DVT 後 3–6 個月內出現，最晚可到 2 年後。</li>
+          <li>診斷靠臨床：曾發生 DVT 的肢體出現典型症狀與徵象。沒有可單獨確診的檢驗、影像或功能檢查，急性期過後（一般 3–6 個月）才診斷。</li>
+        </ul>
+        <p class="src">[7]</p>
+      </details>
+      <details>
+        <summary>發生 PTS 的危險因子</summary>
+        <ul>
+          <li><strong>同側 DVT 復發</strong>：風險約 4–6 倍，是最強的因子。</li>
+          <li>近端 DVT，尤其侵犯髂靜脈或股總靜脈：約為小腿 DVT 的 2–3 倍。</li>
+          <li>前 3 個月抗凝不足（使用維生素 K 拮抗劑時，INR 低於目標超過一半時間）：約 2 倍。</li>
+          <li>3–6 個月時超音波仍有殘餘血栓（約 1.5–2 倍）；DVT 後 1 個月症狀徵象仍持續。</li>
+          <li>高齡、BMI 高、原本就有原發性靜脈功能不全。</li>
+          <li>DVT 是否為誘發性、性別、遺傳性易栓症與 PTS 沒有一致的關聯。</li>
+        </ul>
+        <p class="src">[7]</p>
+      </details>
+      <details>
+        <summary>預防 PTS</summary>
+        <ul>
+          <li>預防 DVT 本身最有效：高風險病人依指引給予血栓預防。</li>
+          <li>以足夠強度與療程的抗凝避免同側復發；使用維生素 K 拮抗劑者，前 3 個月密切監測 INR。</li>
+          <li>不為了預防 PTS 讓所有 DVT 病人常規穿彈性襪：803 人的安慰劑對照試驗穿 2 年未見效益，ASH 也建議不常規使用（建議 27–28）。急性期腫脹困擾時可試穿以緩解症狀。</li>
+          <li>導管溶栓只在個案考慮：廣泛的髂股靜脈血栓、症狀新近發生、出血風險低，且在有經驗的中心進行。多數近端 DVT，ASH 建議單用抗凝（建議 5）。</li>
+        </ul>
+        <p class="src">[3,7]</p>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2>2026 C-TRACT 隨機試驗</h2>
+      <p>美國 29 個中心、225 名中重度 PTS 合併髂靜脈阻塞的病人，隨機分配到「髂靜脈支架加強化抗栓治療＋標準照護」或「僅標準照護」。6 個月時 VCSS 8.1 對 10.0（調整差 −2.0，P=0.001），疾病特異生活品質改善（VEINES-QOL 62.8 對 48.6）；但出血 11.6% 對 3.6%，多為非重大出血。[6]</p>
+      <p class="teach">VCSS（Venous Clinical Severity Score）為 0–30 分，分數愈高愈嚴重。解讀限制：目前只有 6 個月結果；支架與強化抗栓同時給予，無法區分各自的效果；不能外推到輕度 PTS，或沒有髂靜脈阻塞的單純股膕、遠端病變。</p>
+    </div>
+  </section>
+
+  <!-- 01 診斷分流 -->
+  <section class="view" id="dx">
+    <div class="card">
+      <h2><span class="n">01</span>診斷與危急分流</h2>
+      <div id="dxform">
+        <p class="group">危急徵象（任一項即啟動急診流程）</p>
+        <label class="check red"><input type="checkbox" id="pe" data-f><span>新發呼吸困難、胸痛、暈厥或低血氧</span></label>
+        <label class="check red"><input type="checkbox" id="limb" data-f><span>急劇腫痛合併發紺、缺血或感覺運動異常</span></label>
+        <p class="group">急性變化</p>
+        <label class="check"><input type="checkbox" id="acute" data-f><span>新發或突然加劇的單側腫痛</span></label>
+        <p class="group">病史與時間</p>
+        <div class="grid2">
+          <label class="field"><span>同側 DVT 病史</span>
+            <select id="history" data-f data-l="同側 DVT 病史"><option value="unknown">未確認</option><option value="yes">已確認</option><option value="no">無</option></select></label>
+          <label class="field"><span>距 DVT 發生時間</span>
+            <select id="months" data-f data-l="距 DVT 發生時間"><option value="unknown">未知</option><option value="early">未滿 3 個月</option><option value="mid">3–6 個月</option><option value="late">超過 6 個月</option></select></label>
+        </div>
+        <p class="group">症狀型態</p>
+        <label class="check"><input type="checkbox" id="typical" data-f><span>久站加劇、抬腿改善的慢性症狀</span></label>
+        <p class="group">臨床確認</p>
+        <label class="check key"><input type="checkbox" id="cleared" data-f data-l="臨床已完成評估，無未處理的急症或急性／復發 DVT 疑慮"><span>臨床已完成評估，無未處理的急症或急性／復發 DVT 疑慮<small>勾選後，治療模組才會解鎖。</small></span></label>
+        <label class="check key"><input type="checkbox" id="persistentPts" data-f data-l="急性期已過，仍有同側慢性症狀或徵象，且已評估其他可能病因"><span>急性期已過，仍有同側慢性症狀或徵象，且已評估其他可能病因<small>勾選後，慢性 PTS 專用的壓迫與介入評估才適用。</small></span></label>
+      </div>
+      <div class="out" id="dxout" role="status"></div>
+      <p class="actions" hidden><a class="btn primary" id="dxgo" href="#recur"></a></p>
+      <p class="teach">鑑別：原發靜脈功能不全、淋巴水腫、蜂窩性組織炎、Baker cyst、心衰竭、低白蛋白、容量過多。比較對側肢體與原始影像。[1,2]</p>
+      <details>
+        <summary>水腫的鑑別線索</summary>
+        <dl class="dd">
+          <dt>急性或復發 DVT</dt><dd>新發或突然加劇、單側、沿深部靜脈壓痛；以超音波與舊片比較。</dd>
+          <dt>原發性慢性靜脈疾病</dt><dd>沒有 DVT 病史、有靜脈曲張，常為雙側。</dd>
+          <dt>淋巴水腫</dt><dd>足背與腳趾受累、皮膚增厚，Stemmer 徵象陽性。</dd>
+          <dt>蜂窩性組織炎</dt><dd>紅、熱、痛且範圍擴大，可伴隨發燒與發炎指數上升。</dd>
+          <dt>Baker 囊腫（含破裂）</dt><dd>膕窩腫塊、小腿後側疼痛；超音波可辨別。</dd>
+          <dt>全身性水腫</dt><dd>心衰竭、腎病、低白蛋白或容量過多：多為雙側對稱，伴隨其他容量徵象。</dd>
+          <dt>藥物</dt><dd>dihydropyridine 類鈣離子阻斷劑等：雙側，與用藥時序相關。</dd>
+        </dl>
+      </details>
+    </div>
+  </section>
+
+  <!-- 02 Villalta -->
+  <section class="view" id="score">
+    <div class="card">
+      <h2><span class="n">02</span>Villalta 評分</h2>
+      <p>評估曾發生 DVT 的那一側肢體。每項 0 無、1 輕、2 中、3 重；再點一次已選的分數可取消。先完成診斷分流。</p>
+      <div id="scorefields"></div>
+      <div class="meter" id="meter" aria-hidden="true">
+        <span data-g="none"><b>&lt;5</b>未達門檻</span><span data-g="mild"><b>5–9</b>輕度</span><span data-g="moderate"><b>10–14</b>中度</span><span data-g="severe"><b>≥15 或潰瘍</b>重度</span>
+      </div>
+      <div class="out" id="scoreout" role="status"></div>
+      <p class="actions"><a class="btn primary" id="scorego" href="#therapy" hidden>前往治療決策</a><button type="button" class="btn" id="resetscore">清除評分</button></p>
+      <p class="teach">5–9 輕度、10–14 中度、≥15 或靜脈性潰瘍為重度；未達 5 分且沒有潰瘍不符合 PTS。急性 DVT 期的高分不代表 PTS。[1,7]</p>
+    </div>
+  </section>
+
+  <!-- 03 疑似復發 -->
+  <section class="view" id="recur">
+    <div class="card">
+      <h2><span class="n">03</span>疑似復發 DVT</h2>
+      <p>新發或突然加劇的症狀，先在這裡排除復發，再回到慢性 PTS 的評估。</p>
+      <details id="wellsbox">
+        <summary>Wells DVT 評分（輔助判斷前測機率）</summary>
+        <div id="wellsfields"></div>
+        <div class="out" id="wellsout"></div>
+        <p class="actions"><button type="button" class="btn" id="wellsapply">帶入前測機率</button></p>
+        <p class="hint">2 分以上為 likely，1 分以下為 unlikely。PTS 病人原有的慢性水腫與側枝靜脈會使分數偏高，而且這類規則尚未在疑似復發的族群充分驗證；結果只輔助醫師判斷。[2]</p>
+      </details>
+      <div id="recurform">
+        <label class="field"><span>臨床前測機率<small>由醫師依臨床決策規則與整體判斷決定</small></span>
+          <select id="ptp" data-f data-l="前測機率"><option value="">未評估</option><option value="low">Unlikely</option><option value="high">Likely</option></select></label>
+        <label class="field"><span>D-dimer 是否適用<small>高敏感度檢驗、門診穩定的非孕成人；抗凝治療中證據有限</small></span>
+          <select id="ddok" data-f data-l="D-dimer 適用性"><option value="">未確認</option><option value="yes">適用</option><option value="no">不適用／不可靠</option></select></label>
+        <label class="field"><span>D-dimer 結果</span>
+          <select id="dd" data-f data-l="D-dimer"><option value="">未測</option><option value="neg">陰性</option><option value="pos">陽性</option></select></label>
+        <div class="choice" role="radiogroup" aria-labelledby="l-us" data-rg="us" data-l="超音波">
+          <p class="lab" id="l-us">加壓超音波（與舊片比較）<small>還沒做就不要選；再點一次可取消。</small></p>
+          <label class="check red"><input type="radio" name="us" value="new"><span>新的不可壓縮靜脈區段，或原血栓區段殘餘直徑增加 &gt;4 mm</span></label>
+          <label class="check"><input type="radio" name="us" value="unclear"><span>不確定：沒有舊片可比，或變化未達標準</span></label>
+          <label class="check"><input type="radio" name="us" value="neg"><span>陰性：沒有新血栓證據</span></label>
+        </div>
+        <label class="field"><span>檢查陰性後的臨床判斷</span>
+          <select id="follow" data-f data-l="陰性後的臨床判斷"><option value="">未判定</option><option value="high">仍高度懷疑</option><option value="done">臨床團隊判定已排除復發</option></select></label>
+      </div>
+      <div class="out" id="recurout" role="status"></div>
+      <p class="actions" hidden><a class="btn primary" id="recgo" href="#dx"></a></p>
+      <p class="teach">D-dimer 陽性不能單獨確診：住院、術後、妊娠時常非特異性升高，高齡、發炎與腎功能不全時也是。抗凝結束時留一份超音波當基準，日後懷疑復發才有舊片可比。[2]</p>
+    </div>
+  </section>
+
+  <!-- 04–06 治療決策 -->
+  <section class="view" id="therapy">
+    <div class="card">
+      <h2><span class="n">04</span>壓迫與慢性治療</h2>
+      <div id="txform">
+        <div class="choice" role="radiogroup" aria-labelledby="l-artery" data-rg="artery" data-l="動脈灌流">
+          <p class="lab" id="l-artery">動脈灌流評估<small>尚未評估就不要選；再點一次可取消。</small></p>
+          <label class="check"><input type="radio" name="artery" value="ok"><span>臨床無顯著缺血，必要檢查已完成</span></label>
+          <label class="check"><input type="radio" name="artery" value="mixed"><span>混合動靜脈病變、ABI 0.6–0.8，或動脈不可壓縮</span></label>
+          <label class="check red"><input type="radio" name="artery" value="bad"><span>ABI &lt;0.6、踝壓 &lt;60 或趾壓 &lt;30 mmHg</span></label>
+        </div>
+        <p class="group">其他條件</p>
+        <label class="check"><input type="checkbox" id="contra" data-f><span>NYHA IV／失代償心衰竭、嚴重感覺缺失或其他壓迫禁忌</span></label>
+        <label class="check"><input type="checkbox" id="hf3" data-f><span>NYHA III 或其他需監測的特殊情境</span></label>
+        <label class="check"><input type="checkbox" id="wound" data-f><span>活動性靜脈潰瘍</span></label>
+        <label class="check"><input type="checkbox" id="failed" data-f><span>已規律使用 20–30 mmHg（尺寸與穿法正確），症狀仍明顯</span></label>
+      </div>
+      <div class="out" id="txout" role="status"></div>
+      <details>
+        <summary>不做持續性壓迫的情況</summary>
+        <ul>
+          <li>ABI &lt;0.6、踝壓 &lt;60 mmHg 或趾壓 &lt;30 mmHg（國際共識另列 TcPO₂ &lt;20 mmHg）。</li>
+          <li>預定壓迫的部位有解剖外或走在表淺的動脈繞道。</li>
+          <li>NYHA IV 心衰竭；NYHA III 在沒有臨床與血行動力監測下的常規壓迫。</li>
+          <li>確定對壓迫材質過敏。</li>
+          <li>嚴重糖尿病神經病變合併感覺喪失，或有皮膚壞死風險的微血管病變（低壓的非彈性壓迫可能不在此限）。</li>
+        </ul>
+        <p class="hint">ABI 在 0.6–0.8 之間時，各指引對能否壓迫看法不一，須在專業監測下減壓進行。糖尿病病人的 ABI 可能不可靠，需加做趾壓。[4,8]</p>
+      </details>
+      <p class="teach">非藥物處置：規律運動與踝關節活動、小腿肌力訓練（有人指導的運動計畫持續 6 個月以上是合理選項）、抬腿、皮膚照護。不以利尿劑治療單純的 PTS 水腫。靜脈活性藥物用於 PTS 的證據品質低，不建議常規使用；ESVS 對一般有症狀的慢性靜脈疾病則列為可考慮。彈性襪不應為了預防 PTS 而例行用於所有 DVT 病人（ASH），治療既有的 PTS 症狀則是另一回事。[1,3,4,7]</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">05</span>抗凝療程複核</h2>
+      <div id="acform">
+        <label class="field"><span>VTE 情境</span>
+          <select id="vte" data-f data-l="VTE 情境"><option value="">未確定</option><option value="trans">首次，短暫誘因已解除</option><option value="unprov">無誘因或持續性危險因子</option><option value="repeat">反覆無誘因 VTE</option><option value="complex">癌症、APS、妊娠或其他複雜病況</option></select></label>
+        <label class="field"><span>主要治療期是否完成<small>ASH 所稱 primary treatment，一般為 3–6 個月</small></span>
+          <select id="phase" data-f data-l="主要治療期"><option value="">未知</option><option value="no">尚未完成</option><option value="yes">已完成</option></select></label>
+        <label class="check"><input type="checkbox" id="bleed" data-f><span>高出血風險或活動性出血</span></label>
+      </div>
+      <div class="out" id="acout" role="status"></div>
+      <p class="teach">ASH 把療程分成初始處置（最初 5–21 天）、主要治療期（3–6 個月）與之後的次級預防；不建議常規以預後評分、D-dimer 或殘餘血栓超音波來決定停藥（建議 15–17）。PTS 或殘存血栓不單獨構成延長抗凝的適應症。CKD G4–G5／HD 需個別選擇藥物與劑量、評估交互作用，不能直接套用一般 DOAC 建議。[3]</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">06</span>血管介入評估</h2>
+      <div id="ivform">
+        <label class="check"><input type="checkbox" id="disabling" data-f><span>中重度且影響生活，或難治性潰瘍、靜脈性跛行</span></label>
+        <label class="check"><input type="checkbox" id="obstruction" data-f><span>影像確認髂靜脈／髂腔靜脈流出道阻塞</span></label>
+        <label class="check"><input type="checkbox" id="conservative" data-f><span>保守治療（壓迫、運動）效果不足</span></label>
+      </div>
+      <div class="out" id="ivout" role="status"></div>
+      <p class="teach">ESVS：髂靜脈流出道阻塞且症狀嚴重時，血管內治療為首選（建議 58），以 IVUS 輔助（59），術後以超音波追蹤（62），並由多專科團隊處理（63）；沒有嚴重症狀不建議介入（61）。SCAI 2025：有症狀的慢性髂腔靜脈阻塞，可考慮靜脈成形或支架合併保守治療（條件式建議）；血栓後孤立性股靜脈或股總靜脈病變證據不足，未作建議。專科另需評估流入道、出血風險、術後抗栓與監測。[4,5,6]</p>
+    </div>
+  </section>
+
+  <!-- 07 CKD／HD -->
+  <section class="view" id="ckd">
+    <div class="card">
+      <h2><span class="n">07</span>CKD／透析特殊考量</h2>
+      <h3>水腫：先分局部與全身</h3>
+      <ul>
+        <li>區分局部靜脈高壓與全身容量過多。單側水腫且已達適當乾體重，不應直接增加 UF。</li>
+        <li>新發腫痛先排除復發 DVT。</li>
+        <li>同側曾留置股靜脈透析導管的病人，髂股靜脈狹窄或血栓也是單側水腫的局部原因。</li>
+        <li>雙側水腫另外想到容量、心衰竭、低白蛋白與藥物（例如 dihydropyridine 類鈣離子阻斷劑）。</li>
+      </ul>
+      <h3>檢查的判讀陷阱</h3>
+      <ul>
+        <li>腎功能不全時 D-dimer 常非特異性升高，陽性的意義有限；是否做影像仍依前測機率決定。</li>
+        <li>糖尿病及 CKD 的動脈鈣化可能使 ABI 偽高（常大於 1.4 或不可壓縮），不能據此排除缺血；必要時使用趾壓／TBI 並請血管專科評估。</li>
+      </ul>
+      <h3>壓迫與抗凝</h3>
+      <ul>
+        <li>周邊動脈疾病與神經病變常見、皮膚較脆弱：先完成動脈與感覺評估，從較低壓力開始，並追蹤皮膚狀況。</li>
+        <li>抗凝須考慮腎功能、透析方式、出血史、血小板與藥物交互作用。DOAC 的 VTE 樞紐試驗多排除肌酸酐清除率低於 25–30 mL/min 的病人，透析病人的證據有限；低分子量肝素經腎排除，腎功能差時會蓄積。藥物與劑量依仿單與專科意見個別決定。</li>
+        <li>透析中使用的肝素不能取代 VTE 的長期抗凝。</li>
+      </ul>
+      <p class="teach">以上為臨床整合提醒，非專屬透析病人的 PTS 指引。</p>
+    </div>
+  </section>
+
+  <!-- 評估摘要 -->
+  <section class="view" id="summary">
+    <div class="card sum">
+      <h2>評估摘要</h2>
+      <p>彙整各模組目前的輸入與判讀。不含病人識別資料；貼入病歷或用於討論前，須由醫師確認。</p>
+      <p class="actions"><button type="button" class="btn primary" id="copysum">複製摘要文字</button><button type="button" class="btn" id="printsum">列印摘要</button><button type="button" class="btn" data-reset>清除全部輸入</button></p>
+      <div id="sumbody"></div>
+    </div>
+  </section>
+
+  <!-- 08 病例 -->
+  <section class="view" id="cases">
+    <div class="card">
+      <h2><span class="n">08</span>六個教學病例</h2>
+      <p>先自己想，再看解析。每個病例都可以帶入工具，對照各模組的判讀。</p>
+      <div id="casebox"></div>
+    </div>
+  </section>
+
+  <!-- 09 測驗 -->
+  <section class="view" id="quiz">
+    <div class="card">
+      <h2><span class="n">09</span>知識測驗</h2>
+      <p>15 題，選項每次隨機排列。提交後顯示已作答題目的解析與得分。</p>
+      <div id="questions"></div>
+      <div class="out" id="quizout" role="status" tabindex="-1"></div>
+      <p class="actions"><button type="button" class="btn primary" id="gradequiz">提交測驗</button><button type="button" class="btn" id="resetquiz">重新作答</button></p>
+    </div>
+  </section>
+
+  <!-- 10 文獻 -->
+  <section class="view" id="refs">
+    <div class="card">
+      <h2><span class="n">10</span>指引與證據</h2>
+      <ol class="refs">
+        <li><a href="https://thrombosiscanada.ca/hcp/practice/clinical_guides?guideID=79&amp;language=en-ca" target="_blank" rel="noopener noreferrer">Thrombosis Canada PTS clinical guide (2025-10-15)</a></li>
+        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6258916/" target="_blank" rel="noopener noreferrer">ASH 2018 VTE diagnosis, recommendation 8</a>｜Lim W, et al. Blood Adv 2018;2:3226–3256.</li>
+        <li><a href="https://doi.org/10.1182/bloodadvances.2020001830" target="_blank" rel="noopener noreferrer">ASH 2020 VTE treatment, recommendations 5, 12–28</a>｜Ortel TL, et al. Blood Adv 2020;4:4693–4738.</li>
+        <li><a href="https://doi.org/10.1016/j.ejvs.2021.12.024" target="_blank" rel="noopener noreferrer">ESVS 2022 chronic venous disease, rec 8, 12–14, 58–63, 68–75, Table 7</a>｜De Maeseneer MG, et al. Eur J Vasc Endovasc Surg 2022;63:184–267.</li>
+        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12462076/" target="_blank" rel="noopener noreferrer">SCAI 2025 chronic venous disease, rec 7.1, 8.1</a>｜Attaran RR, et al. J Soc Cardiovasc Angiogr Interv 2025;4:103729.</li>
+        <li><a href="https://doi.org/10.1056/NEJMoa2519001" target="_blank" rel="noopener noreferrer">C-TRACT RCT, NEJM 2026</a>｜Vedantham S, et al. N Engl J Med 2026;394:2293–2304.</li>
+        <li><a href="https://doi.org/10.1007/s11239-015-1312-5" target="_blank" rel="noopener noreferrer">Guidance for the prevention and treatment of the post-thrombotic syndrome</a>｜Kahn SR, et al. J Thromb Thrombolysis 2016;41:144–153.</li>
+        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7383414/" target="_blank" rel="noopener noreferrer">Risks and contraindications of medical compression treatment: an international consensus statement</a>｜Rabe E, et al. Phlebology 2020;35:447–460.</li>
+      </ol>
+      <p>臨床決策支援原型：需由醫師確認；非經驗證醫療器材，不直接開立藥物。無病人識別欄位、無資料上傳、無持久儲存。建議正式使用前由血管、血液及腎臟團隊審閱。</p>
+      <details>
+        <summary>版本紀錄</summary>
+        <p><strong>V1.1.0（2026-12-02）</strong></p>
+        <ul>
+          <li>沿用 V1.0.2：慢性 PTS 專用的壓迫與支架評估，須有已確認的同側 DVT 病史、距發病至少 3 個月、急性期已過且仍有同側慢性症狀或徵象，並評估其他病因。</li>
+          <li>修正：復發疑慮一旦標記就無法解除、治療模組被鎖住卻沒有說明原因、壓迫禁忌警示被鎖定訊息蓋掉、測驗未作答也顯示答案。</li>
+          <li>新增：路徑狀態列、Wells 評分、評估摘要（複製與列印）、清除全部輸入、病例帶入工具、深色模式與網址分頁。</li>
+          <li>內容：補充危險因子、預防、鑑別線索、壓迫禁忌、CKD／透析提醒；測驗增為 15 題。</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <p class="actions"><button type="button" class="btn" id="printpage">列印目前頁面</button><button type="button" class="btn" data-reset>清除全部輸入</button></p>
+  <p>本機運算，不上傳、不儲存輸入｜教學與臨床輔助，不取代醫師判斷</p>
+</div></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+const d = document;
+d.documentElement.classList.add('js');
+const $ = id => d.getElementById(id);
+const el = (tag, cls, text) => { const x = d.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
+
+const VERSION = '1.1.0';
+const VIEWS = {home: '首頁', dx: '診斷分流', score: 'Villalta 評分', recur: '疑似復發 DVT', therapy: '治療決策', ckd: 'CKD／透析考量', summary: '評估摘要', cases: '教學病例', quiz: '知識測驗', refs: '指引與證據'};
+
+/* ---------- 資料 ---------- */
+const V_ITEMS = [['疼痛', 'Pain'], ['抽筋', 'Cramps'], ['沉重感', 'Heaviness'], ['感覺異常', 'Paresthesia'], ['搔癢', 'Pruritus'],
+  ['脛前水腫', 'Pretibial edema'], ['皮膚硬化', 'Skin induration'], ['色素沉著', 'Hyperpigmentation'], ['皮膚發紅', 'Redness'], ['靜脈擴張', 'Venous ectasia'], ['小腿按壓疼痛', 'Pain on calf compression']];
+const WELLS = [['活動性癌症（治療中、6 個月內曾治療，或緩和治療）', 1], ['下肢癱瘓、輕癱或近期石膏固定', 1], ['近期臥床 3 天以上，或 12 週內接受需全身／區域麻醉的大手術', 1],
+  ['沿深部靜脈走向的局部壓痛', 1], ['整條腿腫脹', 1], ['小腿圍比無症狀側大 3 cm 以上（脛骨粗隆下 10 cm 測量）', 1], ['只有患側的凹陷性水腫', 1],
+  ['表淺側枝靜脈（非靜脈曲張）', 1], ['曾確診 DVT', 1], ['其他診斷的可能性不低於 DVT', -2]];
+const CASES = [
+  {t: '輕度 PTS', v: '58 歲，左側股膕靜脈 DVT 後 8 個月，已完成抗凝療程。久站後左小腿沉重、傍晚水腫，抬腿後改善，沒有急性變化。Villalta 7 分、無潰瘍，足背動脈搏動正常。',
+    ask: '可以診斷 PTS 嗎？第一步治療是什麼？',
+    a: 'DVT 已超過 6 個月、症狀型態典型、沒有復發疑慮，可以診斷並分級：輕度 PTS（5–9 分）。確認動脈灌流與其他水腫原因後，試膝下 20–30 mmHg 彈性襪，搭配運動、抬腿與皮膚照護。不以利尿劑治療單純的 PTS 水腫。',
+    s: {history: 'yes', months: 'late', typical: true, cleared: true, persistentPts: true, s0: '1', s1: '0', s2: '2', s3: '0', s4: '1', s5: '2', s6: '0', s7: '1', s8: '0', s9: '0', s10: '0', ulcer: '0', artery: 'ok'}},
+  {t: '急性復發', v: '原本穩定的 PTS，每天穿彈性襪。今天起床後同側大腿突然腫痛加劇。超音波與 6 個月前的舊片比較：股總靜脈出現新的不可壓縮區段。',
+    ask: '這是 PTS 惡化嗎？現在的優先事項是什麼？',
+    a: '新發或突然加劇的單側腫痛要先排除復發 DVT；與舊片比較出現新的不可壓縮區段，支持復發。優先依 VTE 處理並重新檢視抗凝策略，這時不是加強慢性壓迫的時機。同側復發也是 PTS 惡化最強的危險因子。',
+    s: {history: 'yes', months: 'late', acute: true, ptp: 'high', us: 'new'}},
+  {t: '急性期', v: '右下肢近端 DVT 後 4 週，抗凝治療中。仍有腫脹與疼痛，Villalta 12 分。',
+    ask: '12 分是中度 PTS 嗎？',
+    a: '還不能診斷。急性期的症狀與 PTS 重疊，這時的高分不代表 PTS；等急性期過後（一般 3–6 個月）再評估。現階段的重點是確實抗凝與鼓勵活動；腫脹困擾時可試彈性襪緩解症狀，但不是為了預防 PTS 而常規使用。',
+    s: {history: 'yes', months: 'early', cleared: true, s0: '2', s1: '1', s2: '2', s3: '0', s4: '0', s5: '3', s6: '0', s7: '0', s8: '1', s9: '1', s10: '2', ulcer: '0'}},
+  {t: '嚴重缺血', v: '72 歲，糖尿病、吸菸。左下肢 PTS 水腫，想買彈性襪。足背脈搏摸不到，ABI 0.45。',
+    ask: '可以直接穿彈性襪嗎？',
+    a: '不可以。ABI 低於 0.6（或踝壓低於 60、趾壓低於 30 mmHg）時不做持續性壓迫，有組織缺血壞死的風險。先轉介血管專科評估動脈灌流與血運重建；水腫以抬腿、活動與皮膚保護處理。',
+    s: {history: 'yes', months: 'late', typical: true, cleared: true, persistentPts: true, artery: 'bad'}},
+  {t: '髂靜脈阻塞', v: '45 歲，左髂股靜脈 DVT 後 2 年。規律穿彈性襪並運動超過 6 個月，仍有靜脈性跛行、無法久站工作，Villalta 18 分。CT 靜脈攝影確認左髂總靜脈慢性阻塞。',
+    ask: '下一步是什麼？要和病人討論哪些事？',
+    a: '重度 PTS、影像確認髂靜脈流出道阻塞，而且保守治療不足，符合轉介血管介入團隊評估。討論重點：C-TRACT 顯示 6 個月時症狀嚴重度與生活品質改善，但出血較多（11.6% 對 3.6%），長期耐久性仍不清楚；另需評估流入道、術後抗栓與追蹤。',
+    s: {history: 'yes', months: 'late', typical: true, cleared: true, persistentPts: true, s0: '2', s1: '1', s2: '3', s3: '1', s4: '1', s5: '3', s6: '2', s7: '2', s8: '1', s9: '2', s10: '0', ulcer: '0', artery: 'ok', failed: true, disabling: true, obstruction: true, conservative: true}},
+  {t: 'HD 病人', v: '63 歲，糖尿病腎病變，血液透析 5 年。1 年前右側股膕靜脈 DVT，已完成抗凝。乾體重已達標、對側沒有水腫，但右小腿慢性水腫；ABI 1.5。',
+    ask: '要增加超過濾量嗎？ABI 1.5 代表動脈沒問題嗎？',
+    a: '單側水腫且已達乾體重，優先考慮局部病因（PTS、靜脈阻塞），不直接增加 UF。ABI 1.5 代表動脈鈣化、不可壓縮，數值偽高，不能排除缺血；改用趾壓／TBI 並請血管專科評估後，再決定壓迫強度。日後若有新發腫痛，仍先排除復發 DVT。',
+    s: {history: 'yes', months: 'late', typical: true, cleared: true, persistentPts: true, artery: 'mixed'}}
+];
+/* 每題第一個選項為正確答案，顯示時隨機排列 */
+const QUIZ = [
+  {q: 'PTS 最主要的病生理機轉是什麼？', o: ['殘餘阻塞與瓣膜逆流造成靜脈高壓', '動脈栓塞造成肢體缺血', '淋巴管先天發育不良'], why: '血栓後的殘餘阻塞與瓣膜逆流使靜脈壓升高，進而造成水腫、皮膚改變與潰瘍。'},
+  {q: '什麼時候才適合診斷 PTS？', o: ['急性期過後，一般在 DVT 後 3–6 個月', 'DVT 確診當天', '必須等滿 10 年'], why: '急性 DVT 的疼痛與腫脹和 PTS 重疊，要等急性期過後再評估。'},
+  {q: 'Villalta 12 分、沒有潰瘍，屬於哪一級？', o: ['中度', '輕度', '重度'], why: '5–9 分輕度、10–14 分中度、15 分以上或有靜脈性潰瘍為重度。'},
+  {q: 'Villalta 7 分，但有靜脈性潰瘍，屬於哪一級？', o: ['重度', '輕度', '不算 PTS'], why: '只要有靜脈性潰瘍就屬重度，不論總分。'},
+  {q: '穩定的 PTS 病人今天單側腫痛突然加劇，第一步是什麼？', o: ['排除復發 DVT', '增加利尿劑', '加強壓迫，半年後再評估'], why: '新發或突然加劇的症狀要重新評估復發，不能直接當成 PTS 惡化。'},
+  {q: '疑似復發、前測機率 unlikely，適用的高敏感度 D-dimer 為陰性。接下來？', o: ['可排除復發，不需進一步檢查', '仍須常規安排超音波', '直接開始治療劑量的抗凝'], why: 'ASH 2018 建議 8：unlikely 時先做 D-dimer，陰性即可排除；陽性或 likely 才做近端超音波。'},
+  {q: 'D-dimer 陽性代表什麼？', o: ['需依前測機率與影像進一步判斷', '可確診 DVT', '可確診 PTS'], why: '陽性不具特異性，住院、術後、妊娠、高齡與腎功能不全都常升高。'},
+  {q: '與舊片比較，哪一項超音波發現支持復發？', o: ['出現新的不可壓縮靜脈區段', '舊血栓的範圍與直徑不變', '靜脈可以完全壓扁'], why: '新的不可壓縮區段，或原血栓區段殘餘直徑增加超過 4 mm，才支持復發；所以需要舊片比較。'},
+  {q: 'PTS 水腫病人的 ABI 為 0.45，壓迫該怎麼處理？', o: ['不做持續性壓迫，轉介血管專科', '直接改穿 30–40 mmHg 彈性襪', '不需評估動脈，照常壓迫'], why: 'ABI 低於 0.6（或踝壓低於 60、趾壓低於 30 mmHg）時，持續壓迫有組織缺血壞死的風險。'},
+  {q: 'DVT 後是否應常規穿彈性襪來預防 PTS？', o: ['ASH 建議不常規使用', '所有病人都必須穿滿 2 年', '一律禁止使用'], why: '大型安慰劑對照試驗未見預防效益；用來緩解既有症狀則是另一回事。'},
+  {q: 'PTS 本身是否構成延長抗凝的適應症？', o: ['不是獨立適應症', '是，確診就應延長', '所有 PTS 病人都終身抗凝'], why: '療程長短取決於 VTE 的復發風險與出血風險，不是 PTS 或殘存血栓本身。'},
+  {q: 'C-TRACT 試驗的主要結果是什麼？', o: ['6 個月時症狀嚴重度與生活品質改善，但出血增加', '支架組的出血較少', '結果適用於所有 PTS 病人'], why: '對象限於中重度 PTS 且影像確認髂靜脈阻塞的病人；出血 11.6% 對 3.6%，長期耐久性仍待追蹤。'},
+  {q: '血液透析病人已達乾體重，仍有單側下肢水腫。優先考慮什麼？', o: ['評估局部病因，例如 DVT、PTS 或靜脈阻塞', '直接增加超過濾量', '一定是心衰竭'], why: '單側水腫代表局部回流障礙的可能性高，要和全身容量過多區分。'},
+  {q: '已確立的 PTS，壓迫治療通常怎麼開始？', o: ['膝下彈性襪 20–30 mmHg，白天穿著', '一律使用大腿長 40–50 mmHg', '只在睡覺時穿'], why: '先確認沒有壓迫禁忌；20–30 mmHg 效果不足，再考慮較高壓力或間歇性充氣加壓。'},
+  {q: '下列何者是發生 PTS 最強的危險因子？', o: ['同側 DVT 復發', '遺傳性易栓症', 'DVT 屬於誘發性'], why: '同側復發使風險增加約 4–6 倍；易栓症與是否為誘發性則沒有一致的關聯。'}
+];
+
+/* ---------- 判讀邏輯（純函式，不碰畫面） ---------- */
+function recurrence(s) {
+  const ptp = s.ptp || '', ddok = s.ddok || '', dd = s.dd || '', us = s.us || '', follow = s.follow || '';
+  const notes = [];
+  if (dd && ddok === 'no') notes.push('D-dimer 已標示為不適用／不可靠，結果不納入判讀。');
+  else if (dd === 'neg' && ddok === '') notes.push('尚未確認 D-dimer 是否適用，陰性結果暫時不能用來排除。');
+  if (dd === 'neg' && ptp === 'high' && ddok !== 'no') notes.push('前測機率 likely 時，陰性 D-dimer 不足以排除復發。');
+  let r;
+  if (us === 'new') r = {state: 'confirmed', tone: 'danger', text: '影像支持新發（復發）血栓：立即由臨床團隊確認，並進行 VTE 治療評估。復發的處理優先於慢性 PTS 治療。'};
+  else if (us === 'unclear') r = {state: 'indeterminate', tone: 'warn', text: '結果未定：與舊片逐段比較，並請血管或影像專科複核，視情況重複超音波或追加其他影像。釐清前不視為單純的 PTS。'};
+  else if (us === 'neg') {
+    if (follow === 'high') r = {state: 'pending', tone: 'warn', text: '超音波陰性但仍高度懷疑：考慮系列近端超音波（一般約 1 週後重複）或其他影像，並請專科評估。'};
+    else if (follow === 'done') r = {state: 'excluded', tone: '', text: '超音波陰性，且臨床團隊判定已排除復發。回到「診斷分流」完成確認後，可進行慢性 PTS 評估。'};
+    else if (ptp === 'high') r = {state: 'pending', tone: 'warn', text: '前測機率 likely，而單次近端超音波陰性：請在「檢查陰性後的臨床判斷」作出選擇。仍高度懷疑時考慮系列超音波；臨床團隊判定已排除時，請明確選擇。'};
+    else {
+      r = {state: 'excluded', tone: '', text: '目前沒有新血栓的證據。後續依臨床變化與檢查品質決定；症狀再有變化時重新評估。'};
+      if (!ptp) notes.push('前測機率未評估：若屬 likely 且仍高度懷疑，考慮系列超音波。');
+    }
+  } else if (follow === 'high' || ptp === 'high' || ddok === 'no' || dd === 'pos') {
+    const why = ptp === 'high' ? '前測機率 likely：直接做影像，不以 D-dimer 排除。'
+      : follow === 'high' ? '臨床仍高度懷疑。'
+      : ddok === 'no' ? 'D-dimer 不適用時直接做影像。'
+      : 'D-dimer 陽性不能確診，需要影像確認。';
+    r = {state: 'needus', tone: 'warn', text: '安排近端靜脈加壓超音波，並與先前的影像比較。' + why};
+  } else if (ptp === 'low') {
+    if (ddok === 'yes') {
+      r = dd === 'neg'
+        ? {state: 'excluded', tone: '', text: '前測機率 unlikely，且適用條件下的高敏感度 D-dimer 陰性：可排除復發，不需進一步檢查。臨床仍有疑慮時改做影像。'}
+        : {state: 'needdd', tone: 'muted', text: '前測機率 unlikely：先做高敏感度 D-dimer。陰性可排除復發；陽性則安排近端超音波。'};
+    } else r = {state: 'needddok', tone: 'muted', text: '前測機率 unlikely：先確認 D-dimer 是否適用（高敏感度檢驗；住院、術後、妊娠或抗凝治療中較不可靠）。不適用時直接做超音波。'};
+  } else {
+    const any = !!(ptp || ddok || dd || us || follow);
+    r = {state: any ? 'needptp' : 'idle', tone: 'muted', text: '先評估臨床前測機率（可用上方的 Wells 評分輔助），再決定做 D-dimer 或超音波。'};
+  }
+  if (follow === 'done' && us !== 'neg') notes.push('「判定已排除」需以陰性的超音波為依據，目前未納入。');
+  r.notes = notes;
+  return r;
+}
+
+function assess(s) {
+  const b = k => !!s[k], v = k => s[k] || '';
+  const emergency = b('pe') || b('limb');
+  const rec = recurrence(s);
+  const trigger = b('acute') || v('follow') === 'high' || v('ptp') === 'high' || v('dd') === 'pos' || v('us') === 'new' || v('us') === 'unclear';
+  const excluded = rec.state === 'excluded';
+  const confirmed = rec.state === 'confirmed';
+  const unresolved = trigger && !excluded;
+  const cleared = b('cleared');
+  const hold = emergency || unresolved || !cleared;
+  const conflict = cleared && (emergency || unresolved);
+  const hist = v('history') || 'unknown', months = v('months') || 'unknown';
+  const historyOk = hist === 'yes', timeOk = months === 'mid' || months === 'late';
+  const chronic = historyOk && timeOk;                    /* 病史與時間 */
+  const persistent = b('persistentPts');                  /* 急性期已過、慢性症狀持續、已評估其他病因 */
+  const chronicReady = !hold && chronic && persistent;    /* 慢性 PTS 專用建議的資格，定義同 V1.0.2 */
+  const lock = emergency ? '危急徵象未解除：先完成急診評估。'
+    : confirmed ? '影像支持復發 DVT：先依 VTE 處理。'
+    : unresolved ? '急性／復發 DVT 疑慮未解除：先完成「DVT 復發」評估。'
+    : !cleared ? '尚未確認完成急症與復發評估：請在「診斷分流」勾選「臨床已完成評估」。' : '';
+  const conflictNote = conflict ? '\n已勾選「臨床已完成評估」，但上述旗標仍未解除：請核對輸入。' : '';
+
+  /* 路徑狀態 */
+  const gate = emergency ? {tone: 'danger', short: '立即啟動急診流程', text: '立即啟動急診流程：疑似肺栓塞或肢體受威脅。'}
+    : confirmed ? {tone: 'danger', short: '影像支持復發 DVT', text: '影像支持復發 DVT：先由臨床團隊確認並處理，勿以慢性 PTS 建議取代。'}
+    : unresolved ? {tone: 'warn', short: '急性／復發 DVT 待釐清', text: '急性／復發 DVT 疑慮待釐清：先完成評估，勿以慢性 PTS 建議取代。'}
+    : !cleared ? {tone: 'muted', short: '尚未完成臨床確認', text: '尚未確認完成急症與復發評估，治療模組未解鎖。'}
+    : chronicReady ? {tone: 'ok', short: '可進行慢性 PTS 評估', text: '可進行慢性 PTS 評估與治療決策。'}
+    : hist === 'no' ? {tone: 'muted', short: '無同側 DVT 病史', text: '已排除急症與復發；無同側 DVT 病史，不符合 PTS 定義。'}
+    : hist !== 'yes' ? {tone: 'muted', short: '同側 DVT 病史待確認', text: '已排除急症與復發；同側 DVT 病史待確認。'}
+    : months === 'early' ? {tone: 'muted', short: 'DVT 未滿 3 個月', text: '已排除急症與復發；DVT 未滿 3 個月，暫不診斷 PTS。'}
+    : !timeOk ? {tone: 'muted', short: 'DVT 發生時間待確認', text: '已排除急症與復發；距 DVT 發生的時間待確認。'}
+    : {tone: 'muted', short: '慢性 PTS 條件待確認', text: '已排除急症與復發；尚待確認急性期已過、慢性症狀持續，且已評估其他可能病因。'};
+  const steps = [
+    {k: '急症', t: '排除危急事件', st: emergency ? 'bad' : cleared ? 'ok' : 'todo',
+      x: emergency ? '有危急徵象：立即啟動急診流程。' : cleared ? '已由臨床確認排除。' : '肺栓塞或肢體受威脅：有任一徵象就走急診流程。', href: '#dx', go: '診斷分流'},
+    {k: '復發', t: '排除急性／復發 DVT', st: confirmed ? 'bad' : unresolved ? 'warn' : (excluded || cleared) ? 'ok' : 'todo',
+      x: confirmed ? '影像支持復發：優先依 VTE 處理。' : unresolved ? '疑慮未解除：完成前測機率、D-dimer 或超音波評估。' : excluded ? '檢查結果已排除復發。' : cleared ? '臨床確認沒有急性／復發疑慮。' : '新發或突然加劇的單側腫痛，要先評估。', href: '#recur', go: 'DVT 復發'},
+    {k: '確認', t: '臨床確認', st: cleared ? (conflict ? 'warn' : 'ok') : 'todo',
+      x: conflict ? '已勾選完成評估，但仍有未解除的旗標：請核對輸入。' : cleared ? '已確認沒有未處理的急症或急性／復發 DVT。' : '由臨床人員在診斷分流勾選確認。', href: '#dx', go: '診斷分流'},
+    {k: '慢性', t: '確認慢性 PTS 條件', st: (chronic && persistent) ? 'ok' : (hist === 'no' || (historyOk && months === 'early')) ? 'no' : 'todo',
+      x: (chronic && persistent) ? '同側 DVT 已確認、已過急性期，慢性症狀持續且已評估其他病因。' : hist === 'no' ? '無同側 DVT 病史：不符合 PTS 定義。' : (historyOk && months === 'early') ? 'DVT 未滿 3 個月：暫不診斷 PTS。' : chronic ? '病史與時間符合；尚待確認慢性症狀持續，且已評估其他病因。' : '需有同側 DVT 病史、距發生 3 個月以上，且慢性症狀持續。', href: '#dx', go: '診斷分流'},
+    {k: '治療', t: '分級與治療決策', st: chronicReady ? 'ok' : 'todo',
+      x: chronicReady ? '可進行 Villalta 分級、壓迫、抗凝複核與介入評估。' : hold ? '完成上面的步驟後解鎖。' : '已排除急症與復發；慢性 PTS 專用的壓迫與介入建議尚不適用。', href: '#score', go: 'Villalta'}
+  ];
+
+  /* 01 診斷分流 */
+  let dx;
+  if (emergency) dx = {tone: 'danger', text: '緊急評估：疑似肺栓塞或肢體受威脅，立即啟動急診流程，勿等待本工具。' + conflictNote};
+  else if (confirmed) dx = {tone: 'danger', text: '影像支持復發 DVT：優先依 VTE 處理，不以慢性 PTS 建議取代。' + conflictNote};
+  else if (unresolved) dx = {tone: 'warn', text: (b('acute') ? '新發或突然加劇的單側腫痛：' : '復發評估尚未完成：') + '先到「DVT 復發」排除急性／復發 DVT。' + conflictNote};
+  else if (hist === 'no') dx = {tone: 'muted', text: '無同側 DVT 病史：依定義不符合 PTS（PTS 發生在曾有 DVT 的肢體）。請評估原發性慢性靜脈疾病、淋巴水腫與全身性水腫的原因；若懷疑曾有未被診斷的 DVT，與血管專科討論影像評估。'};
+  else if (hist !== 'yes') dx = {tone: 'muted', text: '尚未確認同側 DVT 病史：先查證病歷與原始影像，並鑑別其他水腫原因。'};
+  else if (months === 'early') dx = {tone: 'muted', text: 'DVT 未滿 3 個月：急性期症狀與 PTS 重疊，暫不診斷 PTS。等急性期過後（一般 3–6 個月）再評估。'};
+  else if (months === 'unknown') dx = {tone: 'muted', text: '尚未確認距 DVT 發生的時間：未滿 3 個月時不宜診斷 PTS。'};
+  else if (!cleared) dx = {tone: 'muted', text: '病史與時間符合慢性評估條件。先完成急症及急性／復發 DVT 評估，並由臨床人員勾選「臨床已完成評估」；之後治療模組才會解鎖。'};
+  else if (!persistent) dx = {tone: 'muted', text: '先確認急性期已過、症狀持續，並評估其他可能病因。確認後勾選「臨床確認」的第二項，慢性 PTS 專用的壓迫與介入評估才適用。'};
+  else if (b('typical')) dx = {tone: '', text: '符合慢性 PTS 評估條件，症狀型態典型：進行 Villalta 評分，並持續排除其他病因。'};
+  else dx = {tone: '', text: '符合慢性評估條件，但症狀型態不典型：進行 Villalta 評分時加強鑑別診斷。'};
+  const next = (!emergency && !confirmed && unresolved) ? {href: '#recur', text: '前往 DVT 復發評估'} : chronicReady ? {href: '#score', text: '前往 Villalta 評分'} : null;
+
+  /* 02 Villalta */
+  let n = 0, sum = 0;
+  for (let i = 0; i < V_ITEMS.length; i++) { const x = v('s' + i); if (x !== '') { n++; sum += Number(x); } }
+  const ulcer = v('ulcer');
+  const complete = n === V_ITEMS.length && ulcer !== '';
+  const grade = ulcer === '1' ? 'severe' : !complete ? '' : sum >= 15 ? 'severe' : sum >= 10 ? 'moderate' : sum >= 5 ? 'mild' : 'none';
+  const gname = {severe: '重度', moderate: '中度', mild: '輕度', none: '未達 PTS 門檻（低於 5 分）'};
+  let score;
+  if (n === 0 && ulcer === '') score = {tone: 'muted', text: '尚未開始評分。'};
+  else {
+    if (!complete) {
+      score = {tone: 'muted', text: '已評 ' + n + '/' + V_ITEMS.length + ' 項，目前小計 ' + sum + ' 分' + (ulcer === '' ? '；潰瘍尚未評估' : '') + '。未評估的項目不當成 0 分，全部完成後才分級。'};
+      if (ulcer === '1') score.text += '\n已有靜脈性潰瘍：依定義屬重度，不論總分。';
+    } else score = {tone: '', text: '總分 ' + sum + '/33：' + (ulcer === '1' ? '重度（有靜脈性潰瘍' + (sum < 15 ? '，不論總分' : '') + '）' : gname[grade]) + '。'};
+    const caveat = emergency || unresolved ? '急症或復發疑慮未解除：急性期的高分不代表 PTS。'
+      : hist !== 'yes' ? '同側 DVT 病史未確認：這是分數，不是 PTS 診斷。'
+      : !(months === 'mid' || months === 'late') ? 'DVT 未滿 3 個月或時間未確認：急性期的高分不代表 PTS。'
+      : !cleared ? '尚未確認完成急症與復發評估：這是分數，不是診斷。'
+      : !persistent ? '尚未確認慢性症狀持續且已評估其他病因：這是分數，不是診斷。'
+      : !complete ? ''
+      : grade === 'none' ? '未達門檻：症狀若持續，考慮其他病因並定期複評。'
+      : '分數支持上述分級；Villalta 不具病因特異性，仍須臨床排除其他病因。';
+    if (caveat) score.text += '\n' + caveat;
+  }
+  score.n = n; score.sum = sum; score.complete = complete; score.grade = grade;
+
+  /* 03 疑似復發 */
+  let recur;
+  if (emergency) recur = {tone: 'danger', text: '有危急徵象：立即走急診流程，不等待本工具。'};
+  else if (rec.state === 'idle') recur = b('acute')
+    ? {tone: 'warn', text: '已標記新發或突然加劇的單側腫痛：先評估臨床前測機率（可用上方的 Wells 評分輔助），再決定做 D-dimer 或超音波。'}
+    : {tone: 'muted', text: '出現新發或突然加劇的症狀時，在這裡評估復發。目前尚未輸入。'};
+  else recur = {tone: rec.tone, text: rec.text};
+  if (!emergency && rec.notes.length) recur.text += '\n' + rec.notes.join('\n');
+
+  /* 04 壓迫 */
+  const art = v('artery');
+  const absolute = b('contra') || art === 'bad';
+  const txl = [];
+  let tx;
+  if (absolute) {
+    const why = [];
+    if (art === 'bad') why.push('ABI <0.6、踝壓 <60 或趾壓 <30 mmHg');
+    if (b('contra')) why.push('NYHA IV／失代償心衰竭、嚴重感覺缺失或其他禁忌');
+    txl.push('不做持續性壓迫（' + why.join('；') + '）。轉介血管專科評估動脈灌流與血運重建，並會同相關專科；水腫先以抬腿、活動與皮膚保護處理。');
+  }
+  if (hold) { tx = {tone: absolute ? 'danger' : 'muted'}; txl.push(lock + (absolute ? '' : '之後再擬定慢性壓迫計畫。')); }
+  else if (absolute) tx = {tone: 'danger'};
+  else {
+    const notYet = '目前不適用慢性 PTS 壓迫建議。若為近期 DVT，可由照護團隊評估早期症狀緩解；若合併潰瘍，仍可轉介傷口團隊評估病因。';
+    if (b('hf3') || art === 'mixed') {
+      tx = {tone: 'warn'};
+      txl.push('需在專業評估與監測下進行：可能採調整式（減壓）壓迫，勿自行加壓。'
+        + (art === 'mixed' ? '動脈不可壓縮或 ABI 偽高時，以趾壓／TBI 確認灌流。' : art === '' ? '動脈灌流尚未評估，請先完成。' : '')
+        + (chronicReady && b('wound') ? '混合性潰瘍在踝壓 >60 mmHg 時，可於密切監測下採 <40 mmHg 的調整式壓迫（ESVS 建議 74）。' : ''));
+      if (!chronicReady) txl.push(notYet);
+    } else if (art !== 'ok') { tx = {tone: 'muted'}; txl.push('先評估動脈灌流（足部脈搏、ABI；糖尿病或 CKD 病人加做趾壓／TBI）、皮膚與感覺、心衰竭狀態，再決定是否壓迫。'); }
+    else if (!chronicReady) { tx = {tone: 'muted'}; txl.push(notYet); }
+    else if (b('wound')) { tx = {tone: ''}; txl.push('活動性靜脈潰瘍：轉介傷口照護團隊，並重新確認潰瘍病因。以多層或非彈性繃帶、可調式壓迫裝置達到踝部 40 mmHg 以上（ESVS 建議 70）；癒合後長期壓迫以減少復發（建議 75）。'); }
+    else if (b('failed')) { tx = {tone: ''}; txl.push('20–30 mmHg 規律使用仍控制不佳：確認尺寸、穿著時間與穿法後，可升級到膝下 30–40 mmHg；仍不足時考慮加上間歇性充氣加壓（IPC），並評估是否有髂靜脈流出道阻塞（見 06）。'); }
+    else { tx = {tone: ''}; txl.push('有症狀的 PTS 可試膝下彈性襪 20–30 mmHg，每天起床後穿到睡前（ESVS 建議 12 的範圍為 20–40 mmHg）。依耐受度與療效調整；沒有幫助或無法耐受可停用。'); }
+  }
+  tx.text = txl.join('\n');
+
+  /* 05 抗凝 */
+  let ac;
+  if (b('bleed')) ac = {tone: 'warn', text: '出血風險優先：活動性出血須緊急評估。抗凝的調整或停用由臨床團隊決定，本工具不提供停藥建議。'};
+  else if (hold) ac = {tone: 'muted', text: lock + '不可依本工具停藥或自行調整抗凝。'};
+  else if (v('phase') === 'no') ac = {tone: '', text: '主要治療期尚未完成：一般為 3–6 個月，依病因與出血風險調整；不因 PTS 症狀而更動療程。'};
+  else if (v('phase') !== 'yes' || !v('vte')) ac = {tone: 'muted', text: '先確認 VTE 情境（有無誘因）與主要治療期是否完成。'};
+  else if (v('vte') === 'trans') ac = {tone: '', text: '短暫誘因且已解除：主要治療期後通常可停止抗凝；先確認沒有其他持續性危險因子。'};
+  else if (v('vte') === 'repeat') ac = {tone: '', text: '反覆無誘因 VTE：ASH 強烈建議不設期限的抗栓治療，並定期複核出血風險。'};
+  else if (v('vte') === 'unprov') ac = {tone: '', text: '無誘因或持續性危險因子：ASH 建議（條件式）主要治療期後延長為不設期限的抗栓治療；依復發與出血風險和病人共同決策，並定期複核。'};
+  else ac = {tone: '', text: '癌症、APS、妊娠等複雜病況：由血液或相關專科訂定個別化的抗凝方案。'};
+
+  /* 06 介入 */
+  let iv;
+  if (hold) iv = {tone: 'muted', text: lock + '之後再評估慢性介入轉介。'};
+  else if (!chronicReady) iv = {tone: 'muted', text: (b('disabling') || b('obstruction'))
+    ? '尚不適用 PTS 支架路徑；明顯症狀或已證實流出道阻塞，仍可由血管專科評估病因及處置。'
+    : '尚不適用 PTS 介入路徑；先釐清病因及病程。'};
+  else if (b('disabling') && b('obstruction') && b('conservative')) iv = {tone: '', text: '符合轉介血管介入團隊評估的條件：由多專科團隊討論支架的效益、出血風險、術後抗栓與長期追蹤。'};
+  else if (b('disabling')) iv = {tone: '', text: '症狀嚴重：' + (b('obstruction') ? '' : '安排影像評估髂靜脈／髂腔靜脈流出道；') + (b('conservative') ? '' : '先落實並記錄保守治療（壓迫、運動）的成效；') + '不能只憑分數決定置放支架。'};
+  else iv = {tone: '', text: '未勾選嚴重症狀：以保守治療為主；沒有嚴重症狀不建議介入（ESVS 建議 61）。'};
+
+  /* Wells */
+  let w = 0, wn = 0;
+  WELLS.forEach((it, i) => { if (b('w' + i)) { w += it[1]; wn++; } });
+  const wells = {score: w, label: String(w).replace('-', '−'), any: wn > 0, cat: w >= 2 ? 'high' : 'low'};
+
+  return {emergency, trigger, unresolved, excluded, confirmed, cleared, hold, conflict, chronic, persistent, chronicReady, lock, rec, gate, steps, dx, next, score, recur, tx, ac, iv, wells};
+}
+
+/* ---------- 畫面 ---------- */
+function segRow(name, zh, en, opts) {
+  const row = el('div', 'vrow');
+  row.setAttribute('role', 'radiogroup');
+  row.dataset.rg = name;
+  const nm = el('span', 'nm', zh);
+  nm.id = 'l-' + name;
+  if (en) nm.append(el('small', '', en));
+  row.setAttribute('aria-labelledby', nm.id);
+  const seg = el('div', 'seg');
+  opts.forEach(o => {
+    const lab = el('label'), inp = el('input'), sp = el('span');
+    inp.type = 'radio'; inp.name = name; inp.value = o[0];
+    sp.append(el('b', '', o[1]));
+    if (o[2]) sp.append(el('small', '', o[2]));
+    lab.append(inp, sp);
+    seg.append(lab);
+  });
+  row.append(nm, seg);
+  return row;
+}
+const sf = $('scorefields');
+V_ITEMS.forEach((it, i) => {
+  if (i === 0 || i === 5) sf.append(el('h3', '', i === 0 ? '主觀症狀（5 項，病人自評）' : '客觀徵象（6 項，臨床評估）'));
+  sf.append(segRow('s' + i, it[0], it[1], ['無', '輕', '中', '重'].map((g, k) => [String(k), String(k), g])));
+});
+sf.append(el('h3', '', '潰瘍'));
+sf.append(segRow('ulcer', '靜脈性潰瘍', 'Venous ulcer', [['0', '無', ''], ['1', '有', '']]));
+
+const wf = $('wellsfields');
+WELLS.forEach((it, i) => {
+  const lab = el('label', 'check'), inp = el('input');
+  inp.type = 'checkbox'; inp.id = 'w' + i; inp.setAttribute('data-f', '');
+  lab.append(inp, el('span', '', it[0]), el('span', 'pt', (it[1] > 0 ? '+' : '−') + Math.abs(it[1])));
+  wf.append(lab);
+});
+
+function readState() {
+  const s = {};
+  d.querySelectorAll('[data-f]').forEach(x => { s[x.id] = x.type === 'checkbox' ? x.checked : x.value; });
+  d.querySelectorAll('[data-rg]').forEach(g => { const r = g.querySelector('input:checked'); s[g.dataset.rg] = r ? r.value : ''; });
+  return s;
+}
+function setText(node, t) { if (node.textContent !== t) node.textContent = t; }
+function setOut(id, o) {
+  const node = $(id);
+  setText(node, o.text || '');
+  if (node.dataset.tone !== (o.tone || '')) node.dataset.tone = o.tone || '';
+}
+const ICON = {ok: '✓', warn: '!', bad: '!', no: '✕'};
+function renderPath(ol, steps) {
+  const sig = JSON.stringify(steps);
+  if (ol.dataset.sig === sig) return;
+  ol.dataset.sig = sig;
+  ol.textContent = '';
+  steps.forEach((st, i) => {
+    const li = el('li');
+    li.dataset.st = st.st;
+    const ic = el('span', 'ic', ICON[st.st] || String(i + 1));
+    ic.setAttribute('aria-hidden', 'true');
+    const body = el('div');
+    body.append(el('strong', '', st.t), el('span', 'tx', st.x));
+    const a = el('a', '', st.go);
+    a.href = st.href;
+    li.append(ic, body, a);
+    ol.append(li);
+  });
+}
+function renderPips(steps) {
+  const box = $('pips');
+  const sig = steps.slice(0, 4).map(s => s.st).join();
+  if (box.dataset.sig === sig) return;
+  box.dataset.sig = sig;
+  box.textContent = '';
+  steps.slice(0, 4).forEach(s => {
+    const p = el('span', 'pip');
+    p.dataset.st = s.st;
+    p.append(el('i'), el('span', '', s.k));
+    box.append(p);
+  });
+}
+
+let last = null;
+function update() {
+  const s = readState(), a = assess(s);
+  last = {s, a};
+  const gate = $('gate'), gt = $('gatetext');
+  gate.dataset.tone = a.gate.tone;
+  gt.setAttribute('aria-live', a.gate.tone === 'danger' ? 'assertive' : 'polite');
+  setText(gt, a.gate.short);
+  renderPips(a.steps);
+  renderPath($('path-home'), a.steps);
+  setOut('dxout', a.dx);
+  setOut('scoreout', a.score);
+  setOut('recurout', a.recur);
+  setOut('txout', a.tx);
+  setOut('acout', a.ac);
+  setOut('ivout', a.iv);
+  const go = $('dxgo');
+  go.parentNode.hidden = !a.next;
+  if (a.next) { go.setAttribute('href', a.next.href); setText(go, a.next.text); }
+  $('scorego').hidden = !(a.score.complete && a.chronicReady);
+  const back = $('recgo');
+  back.parentNode.hidden = !(a.rec.state === 'excluded' && !a.emergency);
+  setText(back, a.cleared ? '回到診斷分流' : '回到診斷分流，完成臨床確認');
+  $('meter').querySelectorAll('span').forEach(x => x.classList.toggle('on', x.dataset.g === a.score.grade));
+  setOut('wellsout', {tone: a.wells.any ? '' : 'muted', text: a.wells.any ? 'Wells 評分 ' + a.wells.label + ' 分：' + (a.wells.cat === 'high' ? 'likely（2 分以上）' : 'unlikely（1 分以下）') + '。' : '尚未勾選任何項目。'});
+  if ($('summary').classList.contains('active')) renderSummary();
+}
+
+/* ---------- 摘要 ---------- */
+function fmtNow() {
+  const t = new Date(), p = k => String(k).padStart(2, '0');
+  return t.getFullYear() + '-' + p(t.getMonth() + 1) + '-' + p(t.getDate()) + ' ' + p(t.getHours()) + ':' + p(t.getMinutes());
+}
+function inputsOf(scope) {
+  const out = [];
+  $(scope).querySelectorAll('[data-f]').forEach(x => {
+    if (x.type === 'checkbox') { if (x.checked) out.push(x.dataset.l || x.parentNode.textContent.trim()); }
+    else if (x.selectedIndex > 0) out.push(x.dataset.l + '：' + x.options[x.selectedIndex].text);
+  });
+  $(scope).querySelectorAll('[data-rg]').forEach(g => {
+    const r = g.querySelector('input:checked');
+    if (r) out.push(g.dataset.l + '：' + r.parentNode.textContent.trim());
+  });
+  return out;
+}
+function buildSummary() {
+  const s = last.s, a = last.a;
+  const vin = [];
+  V_ITEMS.forEach((it, i) => { if (s['s' + i] !== '') vin.push(it[0] + ' ' + s['s' + i]); });
+  if (s.ulcer !== '') vin.push('靜脈性潰瘍 ' + (s.ulcer === '1' ? '有' : '無'));
+  const rin = inputsOf('recurform');
+  if (a.wells.any) rin.unshift('Wells 評分 ' + a.wells.label + ' 分（' + (a.wells.cat === 'high' ? 'likely' : 'unlikely') + '）');
+  return {time: fmtNow(), gate: a.gate, steps: a.steps, mods: [
+    {t: '01 診斷分流', href: '#dx', ins: inputsOf('dxform'), out: a.dx},
+    {t: '02 Villalta 評分', href: '#score', ins: vin, out: a.score},
+    {t: '03 疑似復發 DVT', href: '#recur', ins: rin, out: a.recur},
+    {t: '04 壓迫與慢性治療', href: '#therapy', ins: inputsOf('txform'), out: a.tx},
+    {t: '05 抗凝療程複核', href: '#therapy', ins: inputsOf('acform'), out: a.ac},
+    {t: '06 血管介入評估', href: '#therapy', ins: inputsOf('ivform'), out: a.iv}
+  ]};
+}
+function summaryText(m) {
+  const L = ['PTS–DVT Clinical Navigator 評估摘要（V' + VERSION + '）', '產生時間：' + m.time + '（裝置時間）', '教學與臨床評估輔助，未經臨床驗證；不含病人識別資料，須由醫師確認。', '', '【路徑狀態】' + m.gate.text];
+  const used = m.mods.filter(x => x.ins.length);
+  used.forEach(x => { L.push('', '【' + x.t + '】', '輸入：' + x.ins.join('；'), '判讀：' + x.out.text.replace(/\n/g, '\n　　　')); });
+  if (!used.length) L.push('', '（尚未輸入任何資料）');
+  return L.join('\n');
+}
+function renderSummary() {
+  const m = buildSummary(), box = $('sumbody');
+  box.textContent = '';
+  box.append(el('p', 'hint', '產生時間：' + m.time + '（裝置時間）｜V' + VERSION));
+  const g = el('div', 'out', m.gate.text);
+  g.dataset.tone = m.gate.tone === 'ok' ? '' : m.gate.tone;
+  box.append(g);
+  const ol = el('ol', 'path');
+  renderPath(ol, m.steps);
+  box.append(ol);
+  if (!m.mods.some(x => x.ins.length)) {
+    const p = el('p', '', '尚未輸入任何資料。');
+    const a = el('a', '', '從診斷分流開始');
+    a.href = '#dx';
+    p.append(a);
+    box.append(p);
+    return;
+  }
+  m.mods.forEach(x => {
+    const h = el('h3'), ha = el('a', '', x.t);
+    ha.href = x.href;
+    h.append(ha);
+    box.append(h);
+    if (!x.ins.length) { box.append(el('p', 'in', '未輸入')); return; }
+    box.append(el('p', 'in', '輸入：' + x.ins.join('；')));
+    const o = el('div', 'out', x.out.text);
+    o.dataset.tone = x.out.tone || '';
+    box.append(o);
+  });
+}
+
+/* ---------- 操作 ---------- */
+let toastT = 0;
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('on'), 2600);
+}
+function syncRadios() { d.querySelectorAll('[data-rg] input').forEach(x => { x.dataset.on = x.checked ? '1' : ''; }); }
+function clearInputs(scope) {
+  (scope || d).querySelectorAll('[data-f]').forEach(x => { if (x.type === 'checkbox') x.checked = false; else x.selectedIndex = 0; });
+  (scope || d).querySelectorAll('[data-rg] input').forEach(x => { x.checked = false; });
+  syncRadios();
+}
+function hasInput() {
+  return [].some.call(d.querySelectorAll('[data-f]'), x => x.type === 'checkbox' ? x.checked : x.selectedIndex > 0) || !!d.querySelector('[data-rg] input:checked');
+}
+function applyState(o) {
+  clearInputs();
+  Object.keys(o).forEach(k => {
+    const x = $(k);
+    if (x && x.hasAttribute('data-f')) { if (x.type === 'checkbox') x.checked = !!o[k]; else x.value = o[k]; return; }
+    const g = d.querySelector('[data-rg="' + k + '"]');
+    if (g) g.querySelectorAll('input').forEach(r => { r.checked = r.value === String(o[k]); });
+  });
+  syncRadios();
+  update();
+}
+/* 會覆蓋輸入的按鈕：已有輸入時要按第二次才執行 */
+function armable(btn, fn) {
+  const label = btn.textContent;
+  let t = 0;
+  const disarm = () => { clearTimeout(t); btn.classList.remove('armed'); btn.textContent = label; };
+  btn.addEventListener('click', () => {
+    if (!hasInput() || btn.classList.contains('armed')) { disarm(); fn(); return; }
+    btn.classList.add('armed');
+    btn.textContent = '會清掉目前輸入，再按一次確認';
+    t = setTimeout(disarm, 4000);
+  });
+}
+function copyText(text) {
+  const legacy = () => new Promise((res, rej) => {
+    const ta = el('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    d.body.append(ta);
+    ta.select();
+    let ok = false;
+    try { ok = d.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove();
+    if (ok) res(); else rej(new Error('copy'));
+  });
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).catch(legacy);
+  return legacy();
+}
+
+const main = $('main');
+main.addEventListener('change', e => { if (!e.target.closest('#quiz')) update(); });
+/* 分段選項：再點一次已選的項目可取消 */
+main.addEventListener('click', e => {
+  const r = e.target;
+  if (r.type !== 'radio' || !r.closest('[data-rg]')) return;
+  if (r.dataset.on === '1') r.checked = false;
+  syncRadios();
+  update();
+});
+$('resetscore').addEventListener('click', () => { clearInputs($('score')); update(); toast('已清除評分'); });
+$('wellsapply').addEventListener('click', () => {
+  const cat = last.a.wells.cat;
+  $('ptp').value = cat;
+  update();
+  toast('已帶入前測機率：' + (cat === 'high' ? 'Likely' : 'Unlikely'));
+});
+d.querySelectorAll('[data-reset]').forEach(btn => armable(btn, () => { clearInputs(); update(); toast('已清除全部輸入'); }));
+$('copysum').addEventListener('click', () => {
+  copyText(summaryText(buildSummary())).then(() => toast('已複製摘要'), () => toast('無法複製，請改用列印'));
+});
+$('printsum').addEventListener('click', () => { renderSummary(); window.print(); });
+$('printpage').addEventListener('click', () => window.print());
+window.addEventListener('beforeprint', () => { if ($('summary').classList.contains('active')) renderSummary(); });
+
+/* 文內的 [n] 連到文獻分頁（按上一頁可回來） */
+(() => {
+  const walker = d.createTreeWalker(main, NodeFilter.SHOW_TEXT), hits = [];
+  while (walker.nextNode()) {
+    const n = walker.currentNode;
+    if (/\[\d+(?:,\d+)*\]/.test(n.nodeValue) && !n.parentNode.closest('a, .out')) hits.push(n);
+  }
+  hits.forEach(n => {
+    const frag = d.createDocumentFragment();
+    n.nodeValue.split(/(\[\d+(?:,\d+)*\])/).forEach(part => {
+      if (/^\[\d+(?:,\d+)*\]$/.test(part)) {
+        const a = el('a', 'cite', part);
+        a.href = '#refs';
+        a.setAttribute('aria-label', '文獻 ' + part.slice(1, -1));
+        frag.append(a);
+      } else if (part) frag.append(part);
+    });
+    n.parentNode.replaceChild(frag, n);
+  });
+})();
+
+/* ---------- 病例 ---------- */
+CASES.forEach((c, i) => {
+  const box = el('details', 'case');
+  box.append(el('summary', '', '病例 ' + (i + 1) + '｜' + c.t), el('p', '', c.v), el('p', 'ask', c.ask));
+  const ans = el('details');
+  ans.append(el('summary', '', '顯示解析'), el('p', '', c.a));
+  const act = el('p', 'actions'), btn = el('button', 'btn', '帶入工具，查看判讀');
+  btn.type = 'button';
+  armable(btn, () => { applyState(c.s); toast('已帶入病例 ' + (i + 1)); location.hash = '#summary'; });
+  act.append(btn);
+  box.append(ans, act);
+  $('casebox').append(box);
+});
+
+/* ---------- 測驗 ---------- */
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+function buildQuiz() {
+  const box = $('questions');
+  box.textContent = '';
+  QUIZ.forEach((it, i) => {
+    const g = el('div', 'q'), qt = el('p', 'qt', (i + 1) + '. ' + it.q);
+    qt.id = 'qt' + i;
+    g.setAttribute('role', 'radiogroup');
+    g.setAttribute('aria-labelledby', qt.id);
+    g.append(qt);
+    shuffle([0, 1, 2]).forEach(k => {
+      const lab = el('label', 'check'), r = el('input');
+      r.type = 'radio'; r.name = 'q' + i; r.value = String(k);
+      lab.append(r, el('span', '', it.o[k]));
+      g.append(lab);
+    });
+    const fb = el('div', 'fb');
+    fb.id = 'fb' + i;
+    g.append(fb);
+    box.append(g);
+  });
+  setOut('quizout', {text: ''});
+}
+function gradeQuiz() {
+  let right = 0, done = 0;
+  QUIZ.forEach((it, i) => {
+    const r = d.querySelector('input[name="q' + i + '"]:checked'), fb = $('fb' + i);
+    fb.textContent = '';
+    if (!r) { fb.dataset.r = 'na'; fb.textContent = '未作答'; return; }
+    done++;
+    const ok = r.value === '0';
+    if (ok) right++;
+    fb.dataset.r = ok ? 'ok' : 'no';
+    fb.append(el('b', '', ok ? '答對。' : '答錯，正確答案：' + it.o[0] + '。'), d.createTextNode(it.why));
+  });
+  const left = QUIZ.length - done;
+  setOut('quizout', {tone: left ? 'muted' : '', text: '答對 ' + right + '／' + QUIZ.length + ' 題' + (left ? '；還有 ' + left + ' 題未作答，作答後再提交可看解析。' : '。')});
+  $('quizout').focus();
+}
+$('gradequiz').addEventListener('click', gradeQuiz);
+$('resetquiz').addEventListener('click', () => { buildQuiz(); $('quiz').querySelector('h2').scrollIntoView(); toast('已重新出題'); });
+buildQuiz();
+
+/* ---------- 分頁（網址 # 對應，支援上一頁與直接連結） ---------- */
+const tabs = $('nav');
+function show(id, focus) {
+  d.querySelectorAll('section.view').forEach(x => x.classList.toggle('active', x.id === id));
+  tabs.querySelectorAll('a').forEach(a => {
+    if (a.getAttribute('href') === '#' + id) {
+      a.setAttribute('aria-current', 'page');
+      tabs.scrollLeft = a.offsetLeft - (tabs.clientWidth - a.offsetWidth) / 2;
+    } else a.removeAttribute('aria-current');
+  });
+  d.title = (id === 'home' ? '' : VIEWS[id] + '｜') + 'PTS–DVT Clinical Navigator';
+  if (id === 'summary') renderSummary();
+  window.scrollTo(0, Math.min(window.scrollY, d.querySelector('.hero').offsetHeight));
+  if (focus) {
+    const h = $(id).querySelector('h2');
+    h.setAttribute('tabindex', '-1');
+    h.focus({preventScroll: true});
+  }
+}
+window.addEventListener('hashchange', () => {
+  const id = location.hash.slice(1);
+  if (!id) show('home', true);          /* 按上一頁回到沒有 # 的網址 */
+  else if (VIEWS[id]) show(id, true);   /* 其他錨點（例如跳到主要內容）不切換分頁 */
+});
+
+update();
+show(VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'home', false);
+
+/* 供自動測試使用 */
+window.PTSDVT = {version: VERSION, assess, recurrence, applyState, readState};
+})();
+</script>
+</body>
+</html>
